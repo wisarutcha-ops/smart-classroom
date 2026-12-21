@@ -574,22 +574,30 @@
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
           <div>
-            <h2 class="card-title">📥 อัปโหลดรายชื่อครั้งเดียว (<span class="active-grade-lbl">ป.5</span>)</h2>
-            <div style="font-size:0.84rem; color:var(--muted);">อัปโหลดไฟล์ .csv หรือวางรายชื่อจาก Excel/Sheets (รองรับเครื่องหมาย * สำหรับนักเรียนพิเศษ)</div>
+            <h2 class="card-title">📥 อัปโหลดรายชื่อครั้งเดียว (ครบทุกห้อง &amp; ปพ.5 กทม.)</h2>
+            <div style="font-size:0.84rem; color:var(--muted);">รองรับไฟล์ .csv จาก Excel/ปพ.5 กทม. (กระจายเข้าทุกห้องอัตโนมัติ) พร้อมคอลัมน์อีเมล <code>@edu.bangkok.go.th</code></div>
           </div>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="file" id="roster-csv-file" accept=".csv,.txt,text/csv" style="display:none;">
             <button type="button" class="btn btn-primary btn-sm" id="roster-csv-btn">📂 เลือกไฟล์ CSV</button>
+            <select id="roster-import-scope" aria-label="ขอบเขตการนำเข้า">
+              <option value="all" selected>🌐 นำเข้าครบทุกห้อง (แยกตามคอลัมน์ ชั้น/ห้อง)</option>
+              <option value="room">📌 นำเข้าเฉพาะห้องปัจจุบัน</option>
+            </select>
             <select id="roster-import-mode" aria-label="โหมดการนำเข้า">
-              <option value="append">เพิ่มต่อจากรายชื่อเดิม</option>
-              <option value="replace">แทนที่รายชื่อทั้งหมดในห้องนี้</option>
+              <option value="append">เพิ่ม/อัปเดตต่อจากเดิม</option>
+              <option value="replace">แทนที่รายชื่อทั้งหมด</option>
             </select>
           </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sm" id="roster-template-csv-btn">📄 ดาวน์โหลดเทมเพลต CSV (ครบทุกห้อง)</button>
+            <button type="button" class="btn btn-sm" id="roster-template-copy-btn">📋 คัดลอกเทมเพลต</button>
+          </div>
           <div>
-            <label for="roster-bulk-text">หรือวางข้อความรายชื่อ (รูปแบบ: <code>รหัส, เลขที่, ชื่อ-นามสกุล, เพศ(boy/girl)</code> หรือ <code>เลขที่, ชื่อ-นามสกุล</code>)</label>
-            <textarea id="roster-bulk-text" rows="3" placeholder="เช่น:&#10;6501, 1, เด็กชายตัวอย่าง ใจดี, boy&#10;6502, 2, เด็กหญิงน่ารัก เรียนเก่ง *, girl" style="width:100%;"></textarea>
+            <label for="roster-bulk-text">หรือวางข้อความรายชื่อ (รองรับ: <code>ชั้น, ห้อง, รหัส, เลขที่, ชื่อ-นามสกุล, อีเมล</code> หรือรูปแบบ ปพ.5 กทม. <code>รหัส, เลขที่, ห้อง, ชื่อ-นามสกุล, อีเมล</code>)</label>
+            <textarea id="roster-bulk-text" rows="3" placeholder="เช่น:&#10;ป.4, 1, 5974, 1, เด็กชายภาคิน จามรมาน, 14009.5974@edu.bangkok.go.th&#10;ป.5, 2, 5728, 1, เด็กชายตัวอย่าง ใจดี, 14009.5728@edu.bangkok.go.th" style="width:100%;"></textarea>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="btn btn-success btn-sm" id="roster-bulk-import-btn">✓ นำเข้ารายชื่อทั้งหมด</button>
@@ -648,6 +656,21 @@
       </div>
     </div>
 
+    <div class="card" id="roster-email-analytics-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📧 วิเคราะห์ข้อมูลอีเมลนักเรียน (<code>@edu.bangkok.go.th</code>)</h2>
+          <div style="font-size:0.84rem; color:var(--muted);">วิเคราะห์ความพร้อมของอีเมลจากไฟล์ ปพ.5 กทม. (รหัสโรงเรียน <code>14009</code>) และการนำไปใช้งานในห้องเรียน</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="copy-room-emails-btn">📋 คัดลอกอีเมลห้องนี้</button>
+          <button type="button" class="btn btn-sm" id="copy-grade-emails-btn">📋 คัดลอกอีเมลทั้งระดับชั้น</button>
+        </div>
+      </div>
+      <div id="roster-email-analytics" style="font-size:0.88rem;"></div>
+      <div id="copy-email-msg" style="font-size:0.82rem; font-weight:600; color:var(--success); margin-top:6px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <div>
@@ -671,6 +694,7 @@
               <th>เลขที่</th>
               <th>รหัส</th>
               <th>ชื่อ-นามสกุล</th>
+              <th>อีเมล (@edu.bangkok.go.th)</th>
               <th>สถานะ</th>
               <th>วันย้ายเข้า / วันย้ายออก</th>
               <th>จัดการ</th>
@@ -1323,10 +1347,23 @@
       </div>
     </div>
   </div>
+  <!-- BUILT-IN FULLSCREEN GAME MODAL (CODE QUEST: ZERO WASTE 3D) -->
+  <div id="builtin-game-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="builtin-game-title" style="padding:10px; z-index:120;">
+    <div class="modal-card" style="max-width:1400px; width:100%; height:92vh; padding:12px; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge badge-success">🌟 เกมในตัว (Built-in)</span>
+          <h3 id="builtin-game-title" style="margin:0; font-size:1.05rem;">🤖 Code Quest: Zero Waste 3D — เกมกระดานภารกิจเขียนโค้ด โรงเรียนปลอดขยะ</h3>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="builtin-game-close-btn">✕ ปิดเกม / กลับสู่ Smart Classroom</button>
+      </div>
+      <iframe id="builtin-game-frame" title="Code Quest: Zero Waste 3D" style="flex:1; width:100%; height:100%; border:2px solid var(--border); border-radius:16px; background:#070d19;"></iframe>
+    </div>
+  </div>
 </main>
 </div>
 
-<script id="app-data" type="application/json">[{"id": "5974", "name": "เด็กชายภาคิน จามรมาน", "grade": "ป.4", "room": "1", "no": 1, "gender": "boy", "note": ""}, {"id": "5976", "name": "เด็กชายกิรติ บุญวัง", "grade": "ป.4", "room": "1", "no": 2, "gender": "boy", "note": ""}, {"id": "5977", "name": "เด็กชายกิตติภูมิ เกิดกรุง", "grade": "ป.4", "room": "1", "no": 3, "gender": "boy", "note": ""}, {"id": "5993", "name": "เด็กชายสิรวิชญ์ ปราสาททอง", "grade": "ป.4", "room": "1", "no": 4, "gender": "boy", "note": ""}, {"id": "6026", "name": "เด็กชายนที นามวิเศษ", "grade": "ป.4", "room": "1", "no": 5, "gender": "boy", "note": ""}, {"id": "6032", "name": "เด็กชายวัชรพล กลิ่นประดิษฐ์", "grade": "ป.4", "room": "1", "no": 6, "gender": "boy", "note": ""}, {"id": "6046", "name": "เด็กชายพงศกร ชยันโต", "grade": "ป.4", "room": "1", "no": 7, "gender": "boy", "note": ""}, {"id": "6187", "name": "เด็กชายปัณณวิชญ์ วงศ์สุริยา", "grade": "ป.4", "room": "1", "no": 8, "gender": "boy", "note": ""}, {"id": "6188", "name": "เด็กชายธนภัทร สุขสาร", "grade": "ป.4", "room": "1", "no": 9, "gender": "boy", "note": ""}, {"id": "6287", "name": "เด็กชายณัฐนันท์ สมณะ", "grade": "ป.4", "room": "1", "no": 10, "gender": "boy", "note": ""}, {"id": "6396", "name": "เด็กชายนันทพัทธ์ กุลวัฒติพงศ์", "grade": "ป.4", "room": "1", "no": 11, "gender": "boy", "note": ""}, {"id": "6397", "name": "เด็กชายสุวิจักขณ์ สุขสันติดิลก", "grade": "ป.4", "room": "1", "no": 12, "gender": "boy", "note": ""}, {"id": "6398", "name": "เด็กชายภูรินท์ คำจินดา", "grade": "ป.4", "room": "1", "no": 13, "gender": "boy", "note": ""}, {"id": "6399", "name": "เด็กชายทักษาปกรณ์ วัชรเตนนท์", "grade": "ป.4", "room": "1", "no": 14, "gender": "boy", "note": ""}, {"id": "6400", "name": "เด็กชายพิพัฒน์ ดายงค์", "grade": "ป.4", "room": "1", "no": 15, "gender": "boy", "note": ""}, {"id": "6401", "name": "เด็กชายพิชญะ บุญชูช่วย", "grade": "ป.4", "room": "1", "no": 16, "gender": "boy", "note": ""}, {"id": "6402", "name": "เด็กชายวรินทร สังข์น้ำมนต์", "grade": "ป.4", "room": "1", "no": 17, "gender": "boy", "note": ""}, {"id": "6403", "name": "เด็กชายกฤตภพ นิลโสภณ", "grade": "ป.4", "room": "1", "no": 18, "gender": "boy", "note": ""}, {"id": "5984", "name": "เด็กหญิงภิญญดา สติภา", "grade": "ป.4", "room": "1", "no": 19, "gender": "girl", "note": ""}, {"id": "5986", "name": "เด็กหญิงเจติยา บุญญา", "grade": "ป.4", "room": "1", "no": 20, "gender": "girl", "note": ""}, {"id": "6019", "name": "เด็กหญิงปวิชญา ซาววงค์", "grade": "ป.4", "room": "1", "no": 21, "gender": "girl", "note": ""}, {"id": "6042", "name": "เด็กหญิงวริศรานันท์ โนยะราช", "grade": "ป.4", "room": "1", "no": 22, "gender": "girl", "note": ""}, {"id": "6182", "name": "เด็กหญิงกันยกร เพชรฤาชัย", "grade": "ป.4", "room": "1", "no": 23, "gender": "girl", "note": ""}, {"id": "6185", "name": "เด็กหญิงอภิญญา รอดอยู่", "grade": "ป.4", "room": "1", "no": 24, "gender": "girl", "note": ""}, {"id": "6191", "name": "เด็กหญิงวรัญญา วงศ์พญา", "grade": "ป.4", "room": "1", "no": 25, "gender": "girl", "note": ""}, {"id": "6404", "name": "เด็กหญิงภิญญาพัชญ์ แสงแก้ว", "grade": "ป.4", "room": "1", "no": 26, "gender": "girl", "note": ""}, {"id": "6405", "name": "เด็กหญิงชลิตา ดวงใจ", "grade": "ป.4", "room": "1", "no": 27, "gender": "girl", "note": ""}, {"id": "6406", "name": "เด็กหญิงพิชชานันท์ คนมั่น", "grade": "ป.4", "room": "1", "no": 28, "gender": "girl", "note": ""}, {"id": "6407", "name": "เด็กหญิงธนพร ตระกูลจาว", "grade": "ป.4", "room": "1", "no": 29, "gender": "girl", "note": ""}, {"id": "6408", "name": "เด็กหญิงพัทธนันท์ กุลวัฒติพงศ์", "grade": "ป.4", "room": "1", "no": 30, "gender": "girl", "note": ""}, {"id": "6409", "name": "เด็กหญิงภิรัญญา มิลินทากาศ", "grade": "ป.4", "room": "1", "no": 31, "gender": "girl", "note": ""}, {"id": "6410", "name": "เด็กหญิงกัญญาภัทร อริยมาธากุล", "grade": "ป.4", "room": "1", "no": 32, "gender": "girl", "note": ""}, {"id": "5801", "name": "เด็กชายกิตติคุณ วงศร", "grade": "ป.5", "room": "1", "no": 1, "gender": "boy", "note": ""}, {"id": "5804", "name": "เด็กชายศุภาชัย วีระรัตน์", "grade": "ป.5", "room": "1", "no": 2, "gender": "boy", "note": ""}, {"id": "5805", "name": "เด็กชายกิรติ ประสิทธิ์สม", "grade": "ป.5", "room": "1", "no": 3, "gender": "boy", "note": ""}, {"id": "5807", "name": "เด็กชายกฤติภัทร ไวยไชย", "grade": "ป.5", "room": "1", "no": 4, "gender": "boy", "note": ""}, {"id": "5825", "name": "เด็กชายธราธิป งามเลิศ", "grade": "ป.5", "room": "1", "no": 5, "gender": "boy", "note": ""}, {"id": "5738", "name": "เด็กหญิงณัฏฐ์กฤตา หุ่นเก่า", "grade": "ป.5", "room": "1", "no": 11, "gender": "girl", "note": ""}, {"id": "5747", "name": "เด็กหญิงรินรดา สาททอง", "grade": "ป.5", "room": "1", "no": 12, "gender": "girl", "note": ""}, {"id": "5328", "name": "เด็กชายธนดล ช้างเผือก", "grade": "ป.6", "room": "1", "no": 1, "gender": "boy", "note": ""}, {"id": "5463", "name": "เด็กหญิงศรีสุรางค์ กรรฤทธิ์", "grade": "ป.6", "room": "1", "no": 18, "gender": "girl", "note": ""}]</script>
+<script id="app-data" type="application/json">[{"id": "5974", "name": "เด็กชายภาคิน จามรมาน", "grade": "ป.4", "room": "1", "no": 1, "gender": "boy", "email": "14009.5974@edu.bangkok.go.th", "note": ""}, {"id": "5976", "name": "เด็กชายกิรติ บุญวัง", "grade": "ป.4", "room": "1", "no": 2, "gender": "boy", "email": "14009.5976@edu.bangkok.go.th", "note": ""}, {"id": "5977", "name": "เด็กชายกิตติภูมิ เกิดกรุง", "grade": "ป.4", "room": "1", "no": 3, "gender": "boy", "email": "14009.5977@edu.bangkok.go.th", "note": ""}, {"id": "5993", "name": "เด็กชายสิรวิชญ์ ปราสาททอง", "grade": "ป.4", "room": "1", "no": 4, "gender": "boy", "email": "14009.5993@edu.bangkok.go.th", "note": ""}, {"id": "6026", "name": "เด็กชายนที นามวิเศษ", "grade": "ป.4", "room": "1", "no": 5, "gender": "boy", "email": "14009.6026@edu.bangkok.go.th", "note": ""}, {"id": "6032", "name": "เด็กชายวัชรพล กลิ่นประดิษฐ์", "grade": "ป.4", "room": "1", "no": 6, "gender": "boy", "email": "14009.6032@edu.bangkok.go.th", "note": ""}, {"id": "6046", "name": "เด็กชายพงศกร ชยันโต", "grade": "ป.4", "room": "1", "no": 7, "gender": "boy", "email": "14009.6046@edu.bangkok.go.th", "note": ""}, {"id": "6187", "name": "เด็กชายปัณณวิชญ์ วงศ์สุริยา", "grade": "ป.4", "room": "1", "no": 8, "gender": "boy", "email": "14009.6187@edu.bangkok.go.th", "note": ""}, {"id": "6188", "name": "เด็กชายธนภัทร สุขสาร", "grade": "ป.4", "room": "1", "no": 9, "gender": "boy", "email": "14009.6188@edu.bangkok.go.th", "note": ""}, {"id": "6287", "name": "เด็กชายณัฐนันท์ สมณะ", "grade": "ป.4", "room": "1", "no": 10, "gender": "boy", "email": "14009.6287@edu.bangkok.go.th", "note": ""}, {"id": "6396", "name": "เด็กชายนันทพัทธ์ กุลวัฒติพงศ์", "grade": "ป.4", "room": "1", "no": 11, "gender": "boy", "email": "14009.6396@edu.bangkok.go.th", "note": ""}, {"id": "6397", "name": "เด็กชายสุวิจักขณ์ สุขสันติดิลก", "grade": "ป.4", "room": "1", "no": 12, "gender": "boy", "email": "14009.6397@edu.bangkok.go.th", "note": ""}, {"id": "6398", "name": "เด็กชายภูรินท์ คำจินดา", "grade": "ป.4", "room": "1", "no": 13, "gender": "boy", "email": "14009.6398@edu.bangkok.go.th", "note": ""}, {"id": "6399", "name": "เด็กชายทักษาปกรณ์ วัชรเตนนท์", "grade": "ป.4", "room": "1", "no": 14, "gender": "boy", "email": "14009.6399@edu.bangkok.go.th", "note": ""}, {"id": "6400", "name": "เด็กชายพิพัฒน์ ดายงค์", "grade": "ป.4", "room": "1", "no": 15, "gender": "boy", "email": "14009.6400@edu.bangkok.go.th", "note": ""}, {"id": "6401", "name": "เด็กชายพิชญะ บุญชูช่วย", "grade": "ป.4", "room": "1", "no": 16, "gender": "boy", "email": "14009.6401@edu.bangkok.go.th", "note": ""}, {"id": "6402", "name": "เด็กชายวรินทร สังข์น้ำมนต์", "grade": "ป.4", "room": "1", "no": 17, "gender": "boy", "email": "14009.6402@edu.bangkok.go.th", "note": ""}, {"id": "6403", "name": "เด็กชายกฤตภพ นิลโสภณ", "grade": "ป.4", "room": "1", "no": 18, "gender": "boy", "email": "14009.6403@edu.bangkok.go.th", "note": ""}, {"id": "5984", "name": "เด็กหญิงภิญญดา สติภา", "grade": "ป.4", "room": "1", "no": 19, "gender": "girl", "email": "14009.5984@edu.bangkok.go.th", "note": ""}, {"id": "5986", "name": "เด็กหญิงเจติยา บุญญา", "grade": "ป.4", "room": "1", "no": 20, "gender": "girl", "email": "14009.5986@edu.bangkok.go.th", "note": ""}, {"id": "6019", "name": "เด็กหญิงปวิชญา ซาววงค์", "grade": "ป.4", "room": "1", "no": 21, "gender": "girl", "email": "14009.6019@edu.bangkok.go.th", "note": ""}, {"id": "6042", "name": "เด็กหญิงวริศรานันท์ โนยะราช", "grade": "ป.4", "room": "1", "no": 22, "gender": "girl", "email": "14009.6042@edu.bangkok.go.th", "note": ""}, {"id": "6182", "name": "เด็กหญิงกันยกร เพชรฤาชัย", "grade": "ป.4", "room": "1", "no": 23, "gender": "girl", "email": "14009.6182@edu.bangkok.go.th", "note": ""}, {"id": "6185", "name": "เด็กหญิงอภิญญา รอดอยู่", "grade": "ป.4", "room": "1", "no": 24, "gender": "girl", "email": "14009.6185@edu.bangkok.go.th", "note": ""}, {"id": "6191", "name": "เด็กหญิงวรัญญา วงศ์พญา", "grade": "ป.4", "room": "1", "no": 25, "gender": "girl", "email": "14009.6191@edu.bangkok.go.th", "note": ""}, {"id": "6404", "name": "เด็กหญิงภิญญาพัชญ์ แสงแก้ว", "grade": "ป.4", "room": "1", "no": 26, "gender": "girl", "email": "14009.6404@edu.bangkok.go.th", "note": ""}, {"id": "6405", "name": "เด็กหญิงชลิตา ดวงใจ", "grade": "ป.4", "room": "1", "no": 27, "gender": "girl", "email": "14009.6405@edu.bangkok.go.th", "note": ""}, {"id": "6406", "name": "เด็กหญิงพิชชานันท์ คนมั่น", "grade": "ป.4", "room": "1", "no": 28, "gender": "girl", "email": "14009.6406@edu.bangkok.go.th", "note": ""}, {"id": "6407", "name": "เด็กหญิงธนพร ตระกูลจาว", "grade": "ป.4", "room": "1", "no": 29, "gender": "girl", "email": "14009.6407@edu.bangkok.go.th", "note": ""}, {"id": "6408", "name": "เด็กหญิงพัทธนันท์ กุลวัฒติพงศ์", "grade": "ป.4", "room": "1", "no": 30, "gender": "girl", "email": "14009.6408@edu.bangkok.go.th", "note": ""}, {"id": "6409", "name": "เด็กหญิงภิรัญญา มิลินทากาศ", "grade": "ป.4", "room": "1", "no": 31, "gender": "girl", "email": "14009.6409@edu.bangkok.go.th", "note": ""}, {"id": "6410", "name": "เด็กหญิงกัญญาภัทร อริยมาธากุล", "grade": "ป.4", "room": "1", "no": 32, "gender": "girl", "email": "14009.6410@edu.bangkok.go.th", "note": ""}, {"id": "5979", "name": "เด็กชายนัยธนา ตาปะสี", "grade": "ป.4", "room": "2", "no": 1, "gender": "boy", "email": "14009.5979@edu.bangkok.go.th", "note": ""}, {"id": "5991", "name": "เด็กชายภูตะวัน สิทธิ", "grade": "ป.4", "room": "2", "no": 2, "gender": "boy", "email": "14009.5991@edu.bangkok.go.th", "note": ""}, {"id": "5995", "name": "เด็กชายธนดล กิตติเสรีโรจน์", "grade": "ป.4", "room": "2", "no": 3, "gender": "boy", "email": "14009.5995@edu.bangkok.go.th", "note": ""}, {"id": "6014", "name": "เด็กชายสุเมธ ฤทธิ์ภักดี", "grade": "ป.4", "room": "2", "no": 4, "gender": "boy", "email": "14009.6014@edu.bangkok.go.th", "note": ""}, {"id": "6277", "name": "เด็กชายกรินทร์ สกุลรัง", "grade": "ป.4", "room": "2", "no": 5, "gender": "boy", "email": "14009.6277@edu.bangkok.go.th", "note": ""}, {"id": "6412", "name": "เด็กชายพชรดนัย ไชยพิมพา", "grade": "ป.4", "room": "2", "no": 6, "gender": "boy", "email": "14009.6412@edu.bangkok.go.th", "note": ""}, {"id": "6413", "name": "เด็กชายรฐณน ติ่งนางรอง", "grade": "ป.4", "room": "2", "no": 7, "gender": "boy", "email": "14009.6413@edu.bangkok.go.th", "note": ""}, {"id": "6414", "name": "เด็กชายธันวา ปิ่นสุวรรณ", "grade": "ป.4", "room": "2", "no": 8, "gender": "boy", "email": "14009.6414@edu.bangkok.go.th", "note": ""}, {"id": "6415", "name": "เด็กชายธราดล สารไชย", "grade": "ป.4", "room": "2", "no": 9, "gender": "boy", "email": "14009.6415@edu.bangkok.go.th", "note": ""}, {"id": "6416", "name": "เด็กชายอชิระ มาสิงห์", "grade": "ป.4", "room": "2", "no": 10, "gender": "boy", "email": "14009.6416@edu.bangkok.go.th", "note": ""}, {"id": "6417", "name": "เด็กชายณัฐกฤต คงเจริญ", "grade": "ป.4", "room": "2", "no": 11, "gender": "boy", "email": "14009.6417@edu.bangkok.go.th", "note": ""}, {"id": "6479", "name": "เด็กชายณภัทร พรมบุตร", "grade": "ป.4", "room": "2", "no": 12, "gender": "boy", "email": "14009.6479@edu.bangkok.go.th", "note": ""}, {"id": "6481", "name": "เด็กชายธนกร ส่งสกุลเจริญ", "grade": "ป.4", "room": "2", "no": 13, "gender": "boy", "email": "14009.6481@edu.bangkok.go.th", "note": ""}, {"id": "6908", "name": "เด็กชายรชานนท์ ศิริวงศ์", "grade": "ป.4", "room": "2", "no": 14, "gender": "boy", "email": "14009.6908@edu.bangkok.go.th", "note": ""}, {"id": "6911", "name": "เด็กชายราชสีห์ รุ่งเรืองวานิช", "grade": "ป.4", "room": "2", "no": 15, "gender": "boy", "email": "14009.6911@edu.bangkok.go.th", "note": ""}, {"id": "7116", "name": "เด็กชายพศุตม์ ภูคำอินทร์", "grade": "ป.4", "room": "2", "no": 16, "gender": "boy", "email": "14009.7116@edu.bangkok.go.th", "note": ""}, {"id": "5987", "name": "เด็กหญิงธันย์ณภัทร จันทรตัง", "grade": "ป.4", "room": "2", "no": 17, "gender": "girl", "email": "14009.5987@edu.bangkok.go.th", "note": ""}, {"id": "5989", "name": "เด็กหญิงสุภิญญา ปะทะมะวิภาค", "grade": "ป.4", "room": "2", "no": 18, "gender": "girl", "email": "14009.5989@edu.bangkok.go.th", "note": ""}, {"id": "5999", "name": "เด็กหญิงนาฬาดา แจ่มแจ้ง", "grade": "ป.4", "room": "2", "no": 19, "gender": "girl", "email": "14009.5999@edu.bangkok.go.th", "note": ""}, {"id": "6005", "name": "เด็กหญิงกฤษณา โตเขียว", "grade": "ป.4", "room": "2", "no": 20, "gender": "girl", "email": "14009.6005@edu.bangkok.go.th", "note": ""}, {"id": "6025", "name": "เด็กหญิงมีนา วรรณวิไล", "grade": "ป.4", "room": "2", "no": 21, "gender": "girl", "email": "14009.6025@edu.bangkok.go.th", "note": ""}, {"id": "6038", "name": "เด็กหญิงภูริชญา เมฆพยม", "grade": "ป.4", "room": "2", "no": 22, "gender": "girl", "email": "14009.6038@edu.bangkok.go.th", "note": ""}, {"id": "6040", "name": "เด็กหญิงณัฐชานันท์ เกตุกรรณา", "grade": "ป.4", "room": "2", "no": 23, "gender": "girl", "email": "14009.6040@edu.bangkok.go.th", "note": ""}, {"id": "6189", "name": "เด็กหญิงณัฐนันท์ คงดี", "grade": "ป.4", "room": "2", "no": 24, "gender": "girl", "email": "14009.6189@edu.bangkok.go.th", "note": ""}, {"id": "6419", "name": "เด็กหญิงโชติกา อริยมาธากุล", "grade": "ป.4", "room": "2", "no": 25, "gender": "girl", "email": "14009.6419@edu.bangkok.go.th", "note": ""}, {"id": "6420", "name": "เด็กหญิงกวินธิดา คันทา.", "grade": "ป.4", "room": "2", "no": 26, "gender": "girl", "email": "14009.6420@edu.bangkok.go.th", "note": ""}, {"id": "6698", "name": "เด็กหญิงรักษิตา อังอรรถสัตย์", "grade": "ป.4", "room": "2", "no": 27, "gender": "girl", "email": "14009.6698@edu.bangkok.go.th", "note": ""}, {"id": "6909", "name": "เด็กหญิงสุพิชญา พิศวาส", "grade": "ป.4", "room": "2", "no": 28, "gender": "girl", "email": "14009.6909@edu.bangkok.go.th", "note": ""}, {"id": "6910", "name": "เด็กหญิงโยษิตา แก้วเรือง", "grade": "ป.4", "room": "2", "no": 29, "gender": "girl", "email": "14009.6910@edu.bangkok.go.th", "note": ""}, {"id": "7117", "name": "เด็กหญิงธนสร อรุณศรี", "grade": "ป.4", "room": "2", "no": 30, "gender": "girl", "email": "14009.7117@edu.bangkok.go.th", "note": ""}, {"id": "5975", "name": "เด็กชายศุภากร กองศรี", "grade": "ป.4", "room": "3", "no": 1, "gender": "boy", "email": "14009.5975@edu.bangkok.go.th", "note": ""}, {"id": "5992", "name": "เด็กชายเหนือเมฆ ท้าวสอน", "grade": "ป.4", "room": "3", "no": 2, "gender": "boy", "email": "14009.5992@edu.bangkok.go.th", "note": ""}, {"id": "5996", "name": "เด็กชายชินกฤต พูลสวัสดิ์", "grade": "ป.4", "room": "3", "no": 3, "gender": "boy", "email": "14009.5996@edu.bangkok.go.th", "note": ""}, {"id": "6015", "name": "เด็กชายอรชุน ทองมี", "grade": "ป.4", "room": "3", "no": 4, "gender": "boy", "email": "14009.6015@edu.bangkok.go.th", "note": ""}, {"id": "6033", "name": "เด็กชายชนะพล สนธินุช", "grade": "ป.4", "room": "3", "no": 5, "gender": "boy", "email": "14009.6033@edu.bangkok.go.th", "note": ""}, {"id": "6298", "name": "เด็กชายชนาเมธ ไกรศิลป์", "grade": "ป.4", "room": "3", "no": 6, "gender": "boy", "email": "14009.6298@edu.bangkok.go.th", "note": ""}, {"id": "6194", "name": "เด็กชายศิริพงษ์ บูรณธนิต", "grade": "ป.4", "room": "3", "no": 7, "gender": "boy", "email": "14009.6194@edu.bangkok.go.th", "note": ""}, {"id": "6422", "name": "เด็กชายเอกสิษฐ์ เสียงสนั่น", "grade": "ป.4", "room": "3", "no": 8, "gender": "boy", "email": "14009.6422@edu.bangkok.go.th", "note": ""}, {"id": "6423", "name": "เด็กชายพุทธิวัฒน์ ดาศรี", "grade": "ป.4", "room": "3", "no": 9, "gender": "boy", "email": "14009.6423@edu.bangkok.go.th", "note": ""}, {"id": "6525", "name": "เด็กชายรณกร ยศปัญญา", "grade": "ป.4", "room": "3", "no": 10, "gender": "boy", "email": "14009.6525@edu.bangkok.go.th", "note": ""}, {"id": "6694", "name": "เด็กชายณัฐวุฒิ แย้มจันทึก", "grade": "ป.4", "room": "3", "no": 11, "gender": "boy", "email": "14009.6694@edu.bangkok.go.th", "note": ""}, {"id": "6707", "name": "เด็กชายรัฐภูมิ อนุมาตย์", "grade": "ป.4", "room": "3", "no": 12, "gender": "boy", "email": "14009.6707@edu.bangkok.go.th", "note": ""}, {"id": "6718", "name": "เด็กชายณัฏฐนันท์ ยั่งกลาง", "grade": "ป.4", "room": "3", "no": 13, "gender": "boy", "email": "14009.6718@edu.bangkok.go.th", "note": ""}, {"id": "5990", "name": "เด็กหญิงปณิตา ทรงสีเอี่ยม", "grade": "ป.4", "room": "3", "no": 14, "gender": "girl", "email": "14009.5990@edu.bangkok.go.th", "note": ""}, {"id": "6003", "name": "เด็กหญิงกัญญพัชร พิลาดี", "grade": "ป.4", "room": "3", "no": 15, "gender": "girl", "email": "14009.6003@edu.bangkok.go.th", "note": ""}, {"id": "6021", "name": "เด็กหญิงณัฐกานต์ เขียวสวาสดิ์", "grade": "ป.4", "room": "3", "no": 16, "gender": "girl", "email": "14009.6021@edu.bangkok.go.th", "note": ""}, {"id": "6024", "name": "เด็กหญิงณัฐธิดา น้อยดี", "grade": "ป.4", "room": "3", "no": 17, "gender": "girl", "email": "14009.6024@edu.bangkok.go.th", "note": ""}, {"id": "6036", "name": "เด็กหญิงชวิศา ศรีชาเนตร", "grade": "ป.4", "room": "3", "no": 18, "gender": "girl", "email": "14009.6036@edu.bangkok.go.th", "note": ""}, {"id": "6186", "name": "เด็กหญิงสุภาวดี เกตุรัตน์", "grade": "ป.4", "room": "3", "no": 19, "gender": "girl", "email": "14009.6186@edu.bangkok.go.th", "note": ""}, {"id": "6196", "name": "เด็กหญิงอัยยา กองทอง", "grade": "ป.4", "room": "3", "no": 20, "gender": "girl", "email": "14009.6196@edu.bangkok.go.th", "note": ""}, {"id": "6425", "name": "เด็กหญิงณัชชา ภู่สว่าง", "grade": "ป.4", "room": "3", "no": 21, "gender": "girl", "email": "14009.6425@edu.bangkok.go.th", "note": ""}, {"id": "6426", "name": "เด็กหญิงนลินนิภา ลำเจียก", "grade": "ป.4", "room": "3", "no": 22, "gender": "girl", "email": "14009.6426@edu.bangkok.go.th", "note": ""}, {"id": "6428", "name": "เด็กหญิงบัวบูชา นามเนียม", "grade": "ป.4", "room": "3", "no": 23, "gender": "girl", "email": "14009.6428@edu.bangkok.go.th", "note": ""}, {"id": "6429", "name": "เด็กหญิงกัญญาพัชร ศรีรพงษ์", "grade": "ป.4", "room": "3", "no": 24, "gender": "girl", "email": "14009.6429@edu.bangkok.go.th", "note": ""}, {"id": "6431", "name": "เด็กหญิงณัฐชยา โชติธนพงศ์", "grade": "ป.4", "room": "3", "no": 25, "gender": "girl", "email": "14009.6431@edu.bangkok.go.th", "note": ""}, {"id": "6432", "name": "เด็กหญิงอมีนา ทุมชะ", "grade": "ป.4", "room": "3", "no": 26, "gender": "girl", "email": "14009.6432@edu.bangkok.go.th", "note": ""}, {"id": "6526", "name": "เด็กหญิงกัญญาภัค ศรีแสน", "grade": "ป.4", "room": "3", "no": 27, "gender": "girl", "email": "14009.6526@edu.bangkok.go.th", "note": ""}, {"id": "7118", "name": "เด็กหญิงพัทธนันท์ จันทร์วุธิยี", "grade": "ป.4", "room": "3", "no": 28, "gender": "girl", "email": "14009.7118@edu.bangkok.go.th", "note": ""}, {"id": "7132", "name": "เด็กหญิงกัญญาณัฐ ปัทมนาวิน", "grade": "ป.4", "room": "3", "no": 29, "gender": "girl", "email": "14009.7132@edu.bangkok.go.th", "note": ""}, {"id": "5733", "name": "เด็กชายภากรณ์ สุขแสวง", "grade": "ป.4", "room": "4", "no": 1, "gender": "boy", "email": "14009.5733@edu.bangkok.go.th", "note": ""}, {"id": "5980", "name": "เด็กชายกรวิชญ์ บุญมา", "grade": "ป.4", "room": "4", "no": 2, "gender": "boy", "email": "14009.5980@edu.bangkok.go.th", "note": ""}, {"id": "5994", "name": "เด็กชายวิชัย ภู่ระย้า", "grade": "ป.4", "room": "4", "no": 3, "gender": "boy", "email": "14009.5994@edu.bangkok.go.th", "note": ""}, {"id": "6183", "name": "เด็กชายกรปณต ศรีราช", "grade": "ป.4", "room": "4", "no": 4, "gender": "boy", "email": "14009.6183@edu.bangkok.go.th", "note": ""}, {"id": "6184", "name": "เด็กชายธนินธ์ ทิพยเศวต", "grade": "ป.4", "room": "4", "no": 5, "gender": "boy", "email": "14009.6184@edu.bangkok.go.th", "note": ""}, {"id": "6016", "name": "เด็กชายปวเรศ นนทอุบล", "grade": "ป.4", "room": "4", "no": 6, "gender": "boy", "email": "14009.6016@edu.bangkok.go.th", "note": ""}, {"id": "6017", "name": "เด็กชายอาสาฬห ภูมินิตไชย", "grade": "ป.4", "room": "4", "no": 7, "gender": "boy", "email": "14009.6017@edu.bangkok.go.th", "note": ""}, {"id": "6027", "name": "เด็กชายธนพล สงวนจินต์", "grade": "ป.4", "room": "4", "no": 8, "gender": "boy", "email": "14009.6027@edu.bangkok.go.th", "note": ""}, {"id": "6434", "name": "เด็กชายปัณณธร ทองน้อย", "grade": "ป.4", "room": "4", "no": 9, "gender": "boy", "email": "14009.6434@edu.bangkok.go.th", "note": ""}, {"id": "6436", "name": "เด็กชายกิตติชัย สุขเจริญ", "grade": "ป.4", "room": "4", "no": 10, "gender": "boy", "email": "14009.6436@edu.bangkok.go.th", "note": ""}, {"id": "6437", "name": "เด็กชายบุณญทัศน์ เกิดสม", "grade": "ป.4", "room": "4", "no": 11, "gender": "boy", "email": "14009.6437@edu.bangkok.go.th", "note": ""}, {"id": "6522", "name": "เด็กชายออมสิน บัวขจร", "grade": "ป.4", "room": "4", "no": 12, "gender": "boy", "email": "14009.6522@edu.bangkok.go.th", "note": ""}, {"id": "6695", "name": "เด็กชายณัฐพล สุขัน", "grade": "ป.4", "room": "4", "no": 13, "gender": "boy", "email": "14009.6695@edu.bangkok.go.th", "note": ""}, {"id": "6913", "name": "เด็กชายณคุณ แจ่มใส", "grade": "ป.4", "room": "4", "no": 14, "gender": "boy", "email": "14009.6913@edu.bangkok.go.th", "note": ""}, {"id": "6914", "name": "เด็กชายภรัณยู จิตต์จำนงค์", "grade": "ป.4", "room": "4", "no": 15, "gender": "boy", "email": "14009.6914@edu.bangkok.go.th", "note": ""}, {"id": "6939", "name": "เด็กชายอภิศักดิ์ แก้วลาด", "grade": "ป.4", "room": "4", "no": 16, "gender": "boy", "email": "14009.6939@edu.bangkok.go.th", "note": ""}, {"id": "7119", "name": "เด็กชายพิสิษฐ์ กาบขุนทด", "grade": "ป.4", "room": "4", "no": 17, "gender": "boy", "email": "14009.7119@edu.bangkok.go.th", "note": ""}, {"id": "7120", "name": "เด็กชายสราวุฒิ บุญมานะ", "grade": "ป.4", "room": "4", "no": 18, "gender": "boy", "email": "14009.7120@edu.bangkok.go.th", "note": ""}, {"id": "5988", "name": "เด็กหญิงกัสมา ศิวรักษ์", "grade": "ป.4", "room": "4", "no": 19, "gender": "girl", "email": "14009.5988@edu.bangkok.go.th", "note": ""}, {"id": "6023", "name": "เด็กหญิงณิชาภัทร คงกัลป์", "grade": "ป.4", "room": "4", "no": 20, "gender": "girl", "email": "14009.6023@edu.bangkok.go.th", "note": ""}, {"id": "6180", "name": "เด็กหญิงภทพร ทองเนียม", "grade": "ป.4", "room": "4", "no": 21, "gender": "girl", "email": "14009.6180@edu.bangkok.go.th", "note": ""}, {"id": "6438", "name": "เด็กหญิงพาขวัญ ชะโนภาษ", "grade": "ป.4", "room": "4", "no": 22, "gender": "girl", "email": "14009.6438@edu.bangkok.go.th", "note": ""}, {"id": "6439", "name": "เด็กหญิงนาลิณี กลั่นแก่นเวช", "grade": "ป.4", "room": "4", "no": 23, "gender": "girl", "email": "14009.6439@edu.bangkok.go.th", "note": ""}, {"id": "6440", "name": "เด็กหญิงฉัตร์เพชร เสวกวิหารี", "grade": "ป.4", "room": "4", "no": 24, "gender": "girl", "email": "14009.6440@edu.bangkok.go.th", "note": ""}, {"id": "6441", "name": "เด็กหญิงเอพริล", "grade": "ป.4", "room": "4", "no": 25, "gender": "girl", "email": "14009.6441@edu.bangkok.go.th", "note": ""}, {"id": "6442", "name": "เด็กหญิงอนิชา คงพรม", "grade": "ป.4", "room": "4", "no": 26, "gender": "girl", "email": "14009.6442@edu.bangkok.go.th", "note": ""}, {"id": "6524", "name": "เด็กหญิงสุชาดา ตุ๊นุ๊", "grade": "ป.4", "room": "4", "no": 27, "gender": "girl", "email": "14009.6524@edu.bangkok.go.th", "note": ""}, {"id": "6915", "name": "เด็กหญิงมนัสภร นาคงาม", "grade": "ป.4", "room": "4", "no": 28, "gender": "girl", "email": "14009.6915@edu.bangkok.go.th", "note": ""}, {"id": "7121", "name": "เด็กหญิงกัญญาพัชร ชุมไธสง", "grade": "ป.4", "room": "4", "no": 29, "gender": "girl", "email": "14009.7121@edu.bangkok.go.th", "note": ""}, {"id": "5801", "name": "เด็กชายกิตติคุณ วงศร", "grade": "ป.5", "room": "1", "no": 1, "gender": "boy", "email": "14009.5801@edu.bangkok.go.th", "note": ""}, {"id": "5804", "name": "เด็กชายศุภาชัย วีระรัตน์", "grade": "ป.5", "room": "1", "no": 2, "gender": "boy", "email": "14009.5804@edu.bangkok.go.th", "note": ""}, {"id": "5805", "name": "เด็กชายกิรติ ประสิทธิ์สม", "grade": "ป.5", "room": "1", "no": 3, "gender": "boy", "email": "14009.5805@edu.bangkok.go.th", "note": ""}, {"id": "5807", "name": "เด็กชายกฤติภัทร ไวยไชย", "grade": "ป.5", "room": "1", "no": 4, "gender": "boy", "email": "14009.5807@edu.bangkok.go.th", "note": ""}, {"id": "5825", "name": "เด็กชายธราธิป งามเลิศ", "grade": "ป.5", "room": "1", "no": 5, "gender": "boy", "email": "14009.5825@edu.bangkok.go.th", "note": ""}, {"id": "5826", "name": "เด็กชายสุรเชษฐ์ ขวาธิจักร", "grade": "ป.5", "room": "1", "no": 6, "gender": "boy", "email": "14009.5826@edu.bangkok.go.th", "note": ""}, {"id": "5851", "name": "เด็กชายณวินทร์ จันทร์ทอง", "grade": "ป.5", "room": "1", "no": 7, "gender": "boy", "email": "14009.5851@edu.bangkok.go.th", "note": ""}, {"id": "5946", "name": "เด็กชายรัชพล ฤทธิ์แก้ว", "grade": "ป.5", "room": "1", "no": 8, "gender": "boy", "email": "14009.5946@edu.bangkok.go.th", "note": ""}, {"id": "6197", "name": "เด็กชายณฐภัทร บัวดก", "grade": "ป.5", "room": "1", "no": 9, "gender": "boy", "email": "14009.6197@edu.bangkok.go.th", "note": ""}, {"id": "6198", "name": "เด็กชายกฤศกร อ่อนแช่ม", "grade": "ป.5", "room": "1", "no": 10, "gender": "boy", "email": "14009.6198@edu.bangkok.go.th", "note": ""}, {"id": "5738", "name": "เด็กหญิงณัฏฐ์กฤตา หุ่นเก่า", "grade": "ป.5", "room": "1", "no": 11, "gender": "girl", "email": "14009.5738@edu.bangkok.go.th", "note": ""}, {"id": "5747", "name": "เด็กหญิงรินรดา สาททอง", "grade": "ป.5", "room": "1", "no": 12, "gender": "girl", "email": "14009.5747@edu.bangkok.go.th", "note": ""}, {"id": "5816", "name": "เด็กหญิงณัฏฐธิดา โพธิ์คำ", "grade": "ป.5", "room": "1", "no": 13, "gender": "girl", "email": "14009.5816@edu.bangkok.go.th", "note": ""}, {"id": "5821", "name": "เด็กหญิงนันทวรรณ อ่ำทิม", "grade": "ป.5", "room": "1", "no": 14, "gender": "girl", "email": "14009.5821@edu.bangkok.go.th", "note": ""}, {"id": "5839", "name": "เด็กหญิงธนัตพร ดีรักษา", "grade": "ป.5", "room": "1", "no": 15, "gender": "girl", "email": "14009.5839@edu.bangkok.go.th", "note": ""}, {"id": "5840", "name": "เด็กหญิงปาณิสรา ธงรบ", "grade": "ป.5", "room": "1", "no": 16, "gender": "girl", "email": "14009.5840@edu.bangkok.go.th", "note": ""}, {"id": "5847", "name": "เด็กหญิงภัทรภา สุขแสง", "grade": "ป.5", "room": "1", "no": 17, "gender": "girl", "email": "14009.5847@edu.bangkok.go.th", "note": ""}, {"id": "5865", "name": "เด็กหญิงพิชชานันท์ อุบลวัจ", "grade": "ป.5", "room": "1", "no": 18, "gender": "girl", "email": "14009.5865@edu.bangkok.go.th", "note": ""}, {"id": "5870", "name": "เด็กหญิงเฌอริลิณญ์ ทับทวี", "grade": "ป.5", "room": "1", "no": 19, "gender": "girl", "email": "14009.5870@edu.bangkok.go.th", "note": ""}, {"id": "5871", "name": "เด็กหญิงปาลินรดา ปัญญามี", "grade": "ป.5", "room": "1", "no": 20, "gender": "girl", "email": "14009.5871@edu.bangkok.go.th", "note": ""}, {"id": "5945", "name": "เด็กหญิงอารดา บอยขุนทด", "grade": "ป.5", "room": "1", "no": 21, "gender": "girl", "email": "14009.5945@edu.bangkok.go.th", "note": ""}, {"id": "6199", "name": "เด็กหญิงนราภัทร มีมาเนก", "grade": "ป.5", "room": "1", "no": 22, "gender": "girl", "email": "14009.6199@edu.bangkok.go.th", "note": ""}, {"id": "6200", "name": "เด็กหญิงอรพรรณ บัวพนัส", "grade": "ป.5", "room": "1", "no": 23, "gender": "girl", "email": "14009.6200@edu.bangkok.go.th", "note": ""}, {"id": "6201", "name": "เด็กหญิงจุรีภรณ์ ชมพูนุช", "grade": "ป.5", "room": "1", "no": 24, "gender": "girl", "email": "14009.6201@edu.bangkok.go.th", "note": ""}, {"id": "6202", "name": "เด็กหญิงชญาดา กลีบมณฑา", "grade": "ป.5", "room": "1", "no": 25, "gender": "girl", "email": "14009.6202@edu.bangkok.go.th", "note": ""}, {"id": "6203", "name": "เด็กหญิงญาดา ภัทรเรืองวิถี", "grade": "ป.5", "room": "1", "no": 26, "gender": "girl", "email": "14009.6203@edu.bangkok.go.th", "note": ""}, {"id": "6204", "name": "เด็กหญิงรุ้งลาวัลย์ อู่ทอง", "grade": "ป.5", "room": "1", "no": 27, "gender": "girl", "email": "14009.6204@edu.bangkok.go.th", "note": ""}, {"id": "5728", "name": "เด็กชายคณาธิป ทับเงิน", "grade": "ป.5", "room": "2", "no": 1, "gender": "boy", "email": "14009.5728@edu.bangkok.go.th", "note": ""}, {"id": "5802", "name": "เด็กชายภูมิพัฒน์ สอนฉุย", "grade": "ป.5", "room": "2", "no": 2, "gender": "boy", "email": "14009.5802@edu.bangkok.go.th", "note": ""}, {"id": "5803", "name": "เด็กชายปกรณ์ สุทธิวัฒนาการ", "grade": "ป.5", "room": "2", "no": 3, "gender": "boy", "email": "14009.5803@edu.bangkok.go.th", "note": ""}, {"id": "5827", "name": "เด็กชายธีรพงศ์ ธาราเนตร", "grade": "ป.5", "room": "2", "no": 4, "gender": "boy", "email": "14009.5827@edu.bangkok.go.th", "note": ""}, {"id": "5830", "name": "เด็กชายจารุวัฒน์ ศรีโสภณ", "grade": "ป.5", "room": "2", "no": 5, "gender": "boy", "email": "14009.5830@edu.bangkok.go.th", "note": ""}, {"id": "5853", "name": "เด็กชายพีรวุฒิ ชัยรัตน์", "grade": "ป.5", "room": "2", "no": 6, "gender": "boy", "email": "14009.5853@edu.bangkok.go.th", "note": ""}, {"id": "6205", "name": "เด็กชายณัฐสิชฌ์ มุ่งแสง", "grade": "ป.5", "room": "2", "no": 7, "gender": "boy", "email": "14009.6205@edu.bangkok.go.th", "note": ""}, {"id": "6206", "name": "เด็กชายเพชร แก้วหานาม", "grade": "ป.5", "room": "2", "no": 8, "gender": "boy", "email": "14009.6206@edu.bangkok.go.th", "note": ""}, {"id": "6288", "name": "เด็กชายคณิศร สมณะ", "grade": "ป.5", "room": "2", "no": 9, "gender": "boy", "email": "14009.6288@edu.bangkok.go.th", "note": ""}, {"id": "6444", "name": "เด็กชายธนบูรณ์ มุ่งจงกลาง", "grade": "ป.5", "room": "2", "no": 10, "gender": "boy", "email": "14009.6444@edu.bangkok.go.th", "note": ""}, {"id": "6916", "name": "เด็กชายอฬีษิณ คงชู", "grade": "ป.5", "room": "2", "no": 11, "gender": "boy", "email": "14009.6916@edu.bangkok.go.th", "note": ""}, {"id": "6941", "name": "เด็กชายเพียวฤธ ช่วยดำรงค์", "grade": "ป.5", "room": "2", "no": 12, "gender": "boy", "email": "14009.6941@edu.bangkok.go.th", "note": ""}, {"id": "7122", "name": "เด็กชายณัฐนันท์ วรรณมงคล", "grade": "ป.5", "room": "2", "no": 13, "gender": "boy", "email": "14009.7122@edu.bangkok.go.th", "note": ""}, {"id": "5739", "name": "เด็กหญิงพลอยพรรณ จันทร์ทอง", "grade": "ป.5", "room": "2", "no": 14, "gender": "girl", "email": "14009.5739@edu.bangkok.go.th", "note": ""}, {"id": "5740", "name": "เด็กหญิงกัญญาณัฐ พลขันธ์", "grade": "ป.5", "room": "2", "no": 15, "gender": "girl", "email": "14009.5740@edu.bangkok.go.th", "note": ""}, {"id": "5742", "name": "เด็กหญิงสุภาดา ก้อนคำ", "grade": "ป.5", "room": "2", "no": 16, "gender": "girl", "email": "14009.5742@edu.bangkok.go.th", "note": ""}, {"id": "5743", "name": "เด็กหญิงพรินพร พรหมมาศ", "grade": "ป.5", "room": "2", "no": 17, "gender": "girl", "email": "14009.5743@edu.bangkok.go.th", "note": ""}, {"id": "5748", "name": "เด็กหญิงจิดาภา พานไทย", "grade": "ป.5", "room": "2", "no": 18, "gender": "girl", "email": "14009.5748@edu.bangkok.go.th", "note": ""}, {"id": "5863", "name": "เด็กหญิงกนกวรรณ นิลมัย", "grade": "ป.5", "room": "2", "no": 19, "gender": "girl", "email": "14009.5863@edu.bangkok.go.th", "note": ""}, {"id": "5866", "name": "เด็กหญิงปรียาภรณ์ จำปาโท", "grade": "ป.5", "room": "2", "no": 20, "gender": "girl", "email": "14009.5866@edu.bangkok.go.th", "note": ""}, {"id": "5872", "name": "เด็กหญิงจิณัฐตา เปลื้องกลาง", "grade": "ป.5", "room": "2", "no": 21, "gender": "girl", "email": "14009.5872@edu.bangkok.go.th", "note": ""}, {"id": "5902", "name": "เด็กหญิงพชรพร มุ่งจ่าง", "grade": "ป.5", "room": "2", "no": 22, "gender": "girl", "email": "14009.5902@edu.bangkok.go.th", "note": ""}, {"id": "6209", "name": "เด็กหญิงณัชชา ละมั่งทอง", "grade": "ป.5", "room": "2", "no": 23, "gender": "girl", "email": "14009.6209@edu.bangkok.go.th", "note": ""}, {"id": "6278", "name": "เด็กหญิงกัญญาวัลย์ อภัย", "grade": "ป.5", "room": "2", "no": 24, "gender": "girl", "email": "14009.6278@edu.bangkok.go.th", "note": ""}, {"id": "6286", "name": "เด็กหญิงชนิกานต์ ทีงาม", "grade": "ป.5", "room": "2", "no": 25, "gender": "girl", "email": "14009.6286@edu.bangkok.go.th", "note": ""}, {"id": "6490", "name": "เด็กหญิงภิญญฏา สายสินธุ์", "grade": "ป.5", "room": "2", "no": 26, "gender": "girl", "email": "14009.6490@edu.bangkok.go.th", "note": ""}, {"id": "6515", "name": "เด็กหญิงสุตาภัทร ญาณรักษ์", "grade": "ป.5", "room": "2", "no": 27, "gender": "girl", "email": "14009.6515@edu.bangkok.go.th", "note": ""}, {"id": "6520", "name": "เด็กหญิงณัฎฐา ศรีจันทร์", "grade": "ป.5", "room": "2", "no": 28, "gender": "girl", "email": "14009.6520@edu.bangkok.go.th", "note": ""}, {"id": "6521", "name": "เด็กหญิงจารุพิชญา จันมาค้อ", "grade": "ป.5", "room": "2", "no": 29, "gender": "girl", "email": "14009.6521@edu.bangkok.go.th", "note": ""}, {"id": "6917", "name": "เด็กหญิงอารดา สุวรรณสิงห์", "grade": "ป.5", "room": "2", "no": 30, "gender": "girl", "email": "14009.6917@edu.bangkok.go.th", "note": ""}, {"id": "6918", "name": "เด็กหญิงอัญญาดา เหมือนเมือง", "grade": "ป.5", "room": "2", "no": 31, "gender": "girl", "email": "14009.6918@edu.bangkok.go.th", "note": ""}, {"id": "6944", "name": "เด็กหญิงปาราณี ปัญจพรรุ่งโรจน์", "grade": "ป.5", "room": "2", "no": 32, "gender": "girl", "email": "14009.6944@edu.bangkok.go.th", "note": ""}, {"id": "5829", "name": "เด็กชายพัชรพล แย้มแสน", "grade": "ป.5", "room": "3", "no": 1, "gender": "boy", "email": "14009.5829@edu.bangkok.go.th", "note": ""}, {"id": "5857", "name": "เด็กชายภัทรพงศ์ ดวงจิตร์", "grade": "ป.5", "room": "3", "no": 2, "gender": "boy", "email": "14009.5857@edu.bangkok.go.th", "note": ""}, {"id": "5947", "name": "เด็กชายอนาวิน อินธิสาร", "grade": "ป.5", "room": "3", "no": 3, "gender": "boy", "email": "14009.5947@edu.bangkok.go.th", "note": ""}, {"id": "5973", "name": "เด็กชายธันวา พิลา", "grade": "ป.5", "room": "3", "no": 4, "gender": "boy", "email": "14009.5973@edu.bangkok.go.th", "note": ""}, {"id": "6045", "name": "เด็กชายสิทธิโชค ชาปัด", "grade": "ป.5", "room": "3", "no": 5, "gender": "boy", "email": "14009.6045@edu.bangkok.go.th", "note": ""}, {"id": "6211", "name": "เด็กชายภูดิท เหล่าสิงห์", "grade": "ป.5", "room": "3", "no": 6, "gender": "boy", "email": "14009.6211@edu.bangkok.go.th", "note": ""}, {"id": "6213", "name": "เด็กชายศุภกฤต บุญไทยกลาง", "grade": "ป.5", "room": "3", "no": 7, "gender": "boy", "email": "14009.6213@edu.bangkok.go.th", "note": ""}, {"id": "6214", "name": "เด็กชายเหมรัศมิ์ สว่างวงษ์", "grade": "ป.5", "room": "3", "no": 8, "gender": "boy", "email": "14009.6214@edu.bangkok.go.th", "note": ""}, {"id": "6291", "name": "เด็กชายทัตพงศ์ บัวอ่อน", "grade": "ป.5", "room": "3", "no": 9, "gender": "boy", "email": "14009.6291@edu.bangkok.go.th", "note": ""}, {"id": "6310", "name": "เด็กชายอภิวิชญ์ อัมณี", "grade": "ป.5", "room": "3", "no": 10, "gender": "boy", "email": "14009.6310@edu.bangkok.go.th", "note": ""}, {"id": "6449", "name": "เด็กชายวรพล ขันโอฬาร", "grade": "ป.5", "room": "3", "no": 11, "gender": "boy", "email": "14009.6449@edu.bangkok.go.th", "note": ""}, {"id": "6517", "name": "เด็กชายณัฐพัฒน์ ดาชื่น", "grade": "ป.5", "room": "3", "no": 12, "gender": "boy", "email": "14009.6517@edu.bangkok.go.th", "note": ""}, {"id": "6518", "name": "เด็กชายชัชพงศ์ เรืองศรี", "grade": "ป.5", "room": "3", "no": 13, "gender": "boy", "email": "14009.6518@edu.bangkok.go.th", "note": ""}, {"id": "6719", "name": "เด็กชายปภังกรณ์ สู่ศิลป์", "grade": "ป.5", "room": "3", "no": 14, "gender": "boy", "email": "14009.6719@edu.bangkok.go.th", "note": ""}, {"id": "6720", "name": "เด็กชายณัฐพงษ์ ก๋งปี", "grade": "ป.5", "room": "3", "no": 15, "gender": "boy", "email": "14009.6720@edu.bangkok.go.th", "note": ""}, {"id": "6943", "name": "เด็กชายอติชาติ สูนทอง", "grade": "ป.5", "room": "3", "no": 16, "gender": "boy", "email": "14009.6943@edu.bangkok.go.th", "note": ""}, {"id": "5744", "name": "เด็กหญิงศรินรัตน์ บุญเสริม", "grade": "ป.5", "room": "3", "no": 17, "gender": "girl", "email": "14009.5744@edu.bangkok.go.th", "note": ""}, {"id": "5745", "name": "เด็กหญิงณัฏฐ์วารี สังข์น้อย", "grade": "ป.5", "room": "3", "no": 18, "gender": "girl", "email": "14009.5745@edu.bangkok.go.th", "note": ""}, {"id": "5836", "name": "เด็กหญิงกมลชนก กันหาพร", "grade": "ป.5", "room": "3", "no": 19, "gender": "girl", "email": "14009.5836@edu.bangkok.go.th", "note": ""}, {"id": "5838", "name": "เด็กหญิงเสาวรส สิถิระบุตร", "grade": "ป.5", "room": "3", "no": 20, "gender": "girl", "email": "14009.5838@edu.bangkok.go.th", "note": ""}, {"id": "5841", "name": "เด็กหญิงกรกช ไต้สันเทียะ", "grade": "ป.5", "room": "3", "no": 21, "gender": "girl", "email": "14009.5841@edu.bangkok.go.th", "note": ""}, {"id": "5868", "name": "เด็กหญิงจิตราภา โตชม", "grade": "ป.5", "room": "3", "no": 22, "gender": "girl", "email": "14009.5868@edu.bangkok.go.th", "note": ""}, {"id": "5869", "name": "เด็กหญิงสุวพิชญ์ บุญถนอม", "grade": "ป.5", "room": "3", "no": 23, "gender": "girl", "email": "14009.5869@edu.bangkok.go.th", "note": ""}, {"id": "6065", "name": "เด็กหญิงกัญญาวีร์ เจริญรอย", "grade": "ป.5", "room": "3", "no": 24, "gender": "girl", "email": "14009.6065@edu.bangkok.go.th", "note": ""}, {"id": "6215", "name": "เด็กหญิงณัฐวรรณ บุญครอบ", "grade": "ป.5", "room": "3", "no": 25, "gender": "girl", "email": "14009.6215@edu.bangkok.go.th", "note": ""}, {"id": "6216", "name": "เด็กหญิงปวีณ์ธิดา แสละวงษ์", "grade": "ป.5", "room": "3", "no": 26, "gender": "girl", "email": "14009.6216@edu.bangkok.go.th", "note": ""}, {"id": "6217", "name": "เด็กหญิงกวินตรา กุนอก", "grade": "ป.5", "room": "3", "no": 27, "gender": "girl", "email": "14009.6217@edu.bangkok.go.th", "note": ""}, {"id": "6297", "name": "เด็กหญิงนันท์นภัส วรรณกุล", "grade": "ป.5", "room": "3", "no": 28, "gender": "girl", "email": "14009.6297@edu.bangkok.go.th", "note": ""}, {"id": "6704", "name": "เด็กหญิงญาดา ย่อยไธสง", "grade": "ป.5", "room": "3", "no": 29, "gender": "girl", "email": "14009.6704@edu.bangkok.go.th", "note": ""}, {"id": "6701", "name": "เด็กหญิงธิดารัตน์ แสนพรม", "grade": "ป.5", "room": "3", "no": 30, "gender": "girl", "email": "14009.6701@edu.bangkok.go.th", "note": ""}, {"id": "6919", "name": "เด็กหญิงอารดา ทางตะคุ", "grade": "ป.5", "room": "3", "no": 31, "gender": "girl", "email": "14009.6919@edu.bangkok.go.th", "note": ""}, {"id": "7139", "name": "เด็กหญิงไปรยา สวนดี", "grade": "ป.5", "room": "3", "no": 32, "gender": "girl", "email": "14009.7139@edu.bangkok.go.th", "note": ""}, {"id": "5725", "name": "เด็กชายณชพล ชูเลิศ", "grade": "ป.5", "room": "4", "no": 1, "gender": "boy", "email": "14009.5725@edu.bangkok.go.th", "note": ""}, {"id": "5726", "name": "เด็กชายธนากร คำเมฆ", "grade": "ป.5", "room": "4", "no": 2, "gender": "boy", "email": "14009.5726@edu.bangkok.go.th", "note": ""}, {"id": "5729", "name": "เด็กชายนครินทร์ อินทรสิทธิ์", "grade": "ป.5", "room": "4", "no": 3, "gender": "boy", "email": "14009.5729@edu.bangkok.go.th", "note": ""}, {"id": "5730", "name": "เด็กชายทัตธน สุนันสา", "grade": "ป.5", "room": "4", "no": 4, "gender": "boy", "email": "14009.5730@edu.bangkok.go.th", "note": ""}, {"id": "5732", "name": "เด็กชายจักรินทร์ อุทุม", "grade": "ป.5", "room": "4", "no": 5, "gender": "boy", "email": "14009.5732@edu.bangkok.go.th", "note": ""}, {"id": "5855", "name": "เด็กชายวชิรวิทย์ ชมชื่น", "grade": "ป.5", "room": "4", "no": 6, "gender": "boy", "email": "14009.5855@edu.bangkok.go.th", "note": ""}, {"id": "5861", "name": "เด็กชายธนกฤต ชาติภูธร", "grade": "ป.5", "room": "4", "no": 7, "gender": "boy", "email": "14009.5861@edu.bangkok.go.th", "note": ""}, {"id": "5911", "name": "เด็กชายวีรภัทร อันทสิม", "grade": "ป.5", "room": "4", "no": 8, "gender": "boy", "email": "14009.5911@edu.bangkok.go.th", "note": ""}, {"id": "6218", "name": "เด็กชายธนบดี จุมแพง", "grade": "ป.5", "room": "4", "no": 9, "gender": "boy", "email": "14009.6218@edu.bangkok.go.th", "note": ""}, {"id": "6473", "name": "เด็กชายพีรกร ถาวร", "grade": "ป.5", "room": "4", "no": 10, "gender": "boy", "email": "14009.6473@edu.bangkok.go.th", "note": ""}, {"id": "6482", "name": "เด็กชายพนธกร สุขะหุต", "grade": "ป.5", "room": "4", "no": 11, "gender": "boy", "email": "14009.6482@edu.bangkok.go.th", "note": ""}, {"id": "6511", "name": "เด็กชายศิวกร ศิริอ่อน", "grade": "ป.5", "room": "4", "no": 12, "gender": "boy", "email": "14009.6511@edu.bangkok.go.th", "note": ""}, {"id": "6920", "name": "เด็กชายกิตติพัฒน์ แก้วมณี", "grade": "ป.5", "room": "4", "no": 13, "gender": "boy", "email": "14009.6920@edu.bangkok.go.th", "note": ""}, {"id": "6921", "name": "เด็กชายภีมมะม์ ควรชอบ", "grade": "ป.5", "room": "4", "no": 14, "gender": "boy", "email": "14009.6921@edu.bangkok.go.th", "note": ""}, {"id": "6922", "name": "เด็กชายพัชรพล มาน้อย", "grade": "ป.5", "room": "4", "no": 15, "gender": "boy", "email": "14009.6922@edu.bangkok.go.th", "note": ""}, {"id": "5661", "name": "เด็กหญิงนพรัตน์ พรมชาติ", "grade": "ป.5", "room": "4", "no": 16, "gender": "girl", "email": "14009.5661@edu.bangkok.go.th", "note": ""}, {"id": "5813", "name": "เด็กหญิงนิรชา พรมวงศา", "grade": "ป.5", "room": "4", "no": 17, "gender": "girl", "email": "14009.5813@edu.bangkok.go.th", "note": ""}, {"id": "5819", "name": "เด็กหญิงกัญญาณัฐ เหลาเกี้ยง", "grade": "ป.5", "room": "4", "no": 18, "gender": "girl", "email": "14009.5819@edu.bangkok.go.th", "note": ""}, {"id": "5820", "name": "เด็กหญิงวนิลา เลาะหะนะ", "grade": "ป.5", "room": "4", "no": 19, "gender": "girl", "email": "14009.5820@edu.bangkok.go.th", "note": ""}, {"id": "5843", "name": "เด็กหญิงกนกรัตน์ ศรีกระพา", "grade": "ป.5", "room": "4", "no": 20, "gender": "girl", "email": "14009.5843@edu.bangkok.go.th", "note": ""}, {"id": "5844", "name": "เด็กหญิงอริศรา ไชยเดช", "grade": "ป.5", "room": "4", "no": 21, "gender": "girl", "email": "14009.5844@edu.bangkok.go.th", "note": ""}, {"id": "5845", "name": "เด็กหญิงพรไพลิน ประจันพล", "grade": "ป.5", "room": "4", "no": 22, "gender": "girl", "email": "14009.5845@edu.bangkok.go.th", "note": ""}, {"id": "5867", "name": "เด็กหญิงรัตนาภรณ์ สุขแสวง", "grade": "ป.5", "room": "4", "no": 23, "gender": "girl", "email": "14009.5867@edu.bangkok.go.th", "note": ""}, {"id": "5873", "name": "เด็กหญิงชุติมณฑณ์ ขาวผิว", "grade": "ป.5", "room": "4", "no": 24, "gender": "girl", "email": "14009.5873@edu.bangkok.go.th", "note": ""}, {"id": "6219", "name": "เด็กหญิงพลอยวรินทร์ เถาเครือมาต", "grade": "ป.5", "room": "4", "no": 25, "gender": "girl", "email": "14009.6219@edu.bangkok.go.th", "note": ""}, {"id": "6221", "name": "เด็กหญิงณัฐณวรรณ แจ่มดวง", "grade": "ป.5", "room": "4", "no": 26, "gender": "girl", "email": "14009.6221@edu.bangkok.go.th", "note": ""}, {"id": "6318", "name": "เด็กหญิงกัญญณัฐ สมานมิตร", "grade": "ป.5", "room": "4", "no": 27, "gender": "girl", "email": "14009.6318@edu.bangkok.go.th", "note": ""}, {"id": "6514", "name": "เด็กหญิงปภาวรินท์ ศรีแสน", "grade": "ป.5", "room": "4", "no": 28, "gender": "girl", "email": "14009.6514@edu.bangkok.go.th", "note": ""}, {"id": "6516", "name": "เด็กหญิงปนิตรา สุขส่ง", "grade": "ป.5", "room": "4", "no": 29, "gender": "girl", "email": "14009.6516@edu.bangkok.go.th", "note": ""}, {"id": "7123", "name": "เด็กหญิงธนพร อรุณศรี", "grade": "ป.5", "room": "4", "no": 30, "gender": "girl", "email": "14009.7123@edu.bangkok.go.th", "note": ""}, {"id": "7124", "name": "เด็กหญิงจันทร์รัตน์ กาบขุนทด", "grade": "ป.5", "room": "4", "no": 31, "gender": "girl", "email": "14009.7124@edu.bangkok.go.th", "note": ""}, {"id": "7140", "name": "เด็กชายอธินาถ ยืนยง", "grade": "ป.5", "room": "4", "no": 32, "gender": "boy", "email": "14009.7140@edu.bangkok.go.th", "note": ""}, {"id": "5328", "name": "เด็กชายธนดล ช้างเผือก", "grade": "ป.6", "room": "1", "no": 1, "gender": "boy", "email": "14009.5328@edu.bangkok.go.th", "note": ""}, {"id": "5635", "name": "เด็กชายอุดมโชค ยกวินิจสกุล", "grade": "ป.6", "room": "1", "no": 2, "gender": "boy", "email": "14009.5635@edu.bangkok.go.th", "note": ""}, {"id": "5655", "name": "เด็กชายกฤษณพล บุญมาก", "grade": "ป.6", "room": "1", "no": 3, "gender": "boy", "email": "14009.5655@edu.bangkok.go.th", "note": ""}, {"id": "5659", "name": "เด็กชายอนันธนัตถ์ ชังชิม", "grade": "ป.6", "room": "1", "no": 4, "gender": "boy", "email": "14009.5659@edu.bangkok.go.th", "note": ""}, {"id": "5708", "name": "เด็กชายกิตติธร อินทะปัน", "grade": "ป.6", "room": "1", "no": 5, "gender": "boy", "email": "14009.5708@edu.bangkok.go.th", "note": ""}, {"id": "5752", "name": "เด็กชายจักรภัทร การสมเพียร", "grade": "ป.6", "room": "1", "no": 6, "gender": "boy", "email": "14009.5752@edu.bangkok.go.th", "note": ""}, {"id": "5879", "name": "เด็กชายปัญญา สีมี", "grade": "ป.6", "room": "1", "no": 7, "gender": "boy", "email": "14009.5879@edu.bangkok.go.th", "note": ""}, {"id": "5948", "name": "เด็กชายชุติมันต์ บุญครอง", "grade": "ป.6", "room": "1", "no": 8, "gender": "boy", "email": "14009.5948@edu.bangkok.go.th", "note": ""}, {"id": "5949", "name": "เด็กชายธนกร จุ่นทองหลาง", "grade": "ป.6", "room": "1", "no": 9, "gender": "boy", "email": "14009.5949@edu.bangkok.go.th", "note": ""}, {"id": "6155", "name": "เด็กชายธนภิวัฒน์ พรามสำโรง", "grade": "ป.6", "room": "1", "no": 10, "gender": "boy", "email": "14009.6155@edu.bangkok.go.th", "note": ""}, {"id": "6157", "name": "เด็กชายคีรกร สุดใจ", "grade": "ป.6", "room": "1", "no": 11, "gender": "boy", "email": "14009.6157@edu.bangkok.go.th", "note": ""}, {"id": "6222", "name": "เด็กชายพิภพ นันเสนา", "grade": "ป.6", "room": "1", "no": 12, "gender": "boy", "email": "14009.6222@edu.bangkok.go.th", "note": ""}, {"id": "6293", "name": "เด็กชายตาต้า เสเนต", "grade": "ป.6", "room": "1", "no": 13, "gender": "boy", "email": "14009.6293@edu.bangkok.go.th", "note": ""}, {"id": "6450", "name": "เด็กชายเทพประจักษ์ กุลวัฒติพงศ์", "grade": "ป.6", "room": "1", "no": 14, "gender": "boy", "email": "14009.6450@edu.bangkok.go.th", "note": ""}, {"id": "6478", "name": "เด็กชายนันทวัฒน์ อุปจันทร์", "grade": "ป.6", "room": "1", "no": 15, "gender": "boy", "email": "14009.6478@edu.bangkok.go.th", "note": ""}, {"id": "6510", "name": "เด็กชายตุลา บรรเทา", "grade": "ป.6", "room": "1", "no": 16, "gender": "boy", "email": "14009.6510@edu.bangkok.go.th", "note": ""}, {"id": "6706", "name": "เด็กชายรัชชานนท์ อนุมาตย์", "grade": "ป.6", "room": "1", "no": 17, "gender": "boy", "email": "14009.6706@edu.bangkok.go.th", "note": ""}, {"id": "5463", "name": "เด็กหญิงศรีสุรางค์ กรรฤทธิ์", "grade": "ป.6", "room": "1", "no": 18, "gender": "girl", "email": "14009.5463@edu.bangkok.go.th", "note": ""}, {"id": "5570", "name": "เด็กหญิงภัทริกา วณาวรรณ์", "grade": "ป.6", "room": "1", "no": 19, "gender": "girl", "email": "14009.5570@edu.bangkok.go.th", "note": ""}, {"id": "5644", "name": "เด็กหญิงพรทิพย์ บัตรเจริญ", "grade": "ป.6", "room": "1", "no": 20, "gender": "girl", "email": "14009.5644@edu.bangkok.go.th", "note": ""}, {"id": "5755", "name": "เด็กหญิงศศิปภา แก่นทอง", "grade": "ป.6", "room": "1", "no": 21, "gender": "girl", "email": "14009.5755@edu.bangkok.go.th", "note": ""}, {"id": "5480", "name": "เด็กหญิงนภัชชา เปี่ยมสาย", "grade": "ป.6", "room": "1", "no": 22, "gender": "girl", "email": "14009.5480@edu.bangkok.go.th", "note": ""}, {"id": "5893", "name": "เด็กหญิงพิชานันท์ เนื่องมัจฉา", "grade": "ป.6", "room": "1", "no": 23, "gender": "girl", "email": "14009.5893@edu.bangkok.go.th", "note": ""}, {"id": "5953", "name": "เด็กหญิงณัฐวรรณ แก้วสว่าง", "grade": "ป.6", "room": "1", "no": 24, "gender": "girl", "email": "14009.5953@edu.bangkok.go.th", "note": ""}, {"id": "6224", "name": "เด็กหญิงปภาวรินท์ สมัครกสิการ", "grade": "ป.6", "room": "1", "no": 25, "gender": "girl", "email": "14009.6224@edu.bangkok.go.th", "note": ""}, {"id": "6225", "name": "เด็กหญิงทยากร อินทร์น้อย", "grade": "ป.6", "room": "1", "no": 26, "gender": "girl", "email": "14009.6225@edu.bangkok.go.th", "note": ""}, {"id": "7127", "name": "เด็กหญิงกัญญาภัค พิประโคน", "grade": "ป.6", "room": "1", "no": 27, "gender": "girl", "email": "14009.7127@edu.bangkok.go.th", "note": ""}, {"id": "5327", "name": "เด็กชายหรรษธร ยอดหาญ", "grade": "ป.6", "room": "2", "no": 1, "gender": "boy", "email": "14009.5327@edu.bangkok.go.th", "note": ""}, {"id": "5545", "name": "เด็กชายนนทวัช อุ่นทุโล", "grade": "ป.6", "room": "2", "no": 2, "gender": "boy", "email": "14009.5545@edu.bangkok.go.th", "note": ""}, {"id": "5547", "name": "เด็กชายวุฒิภัทร ทรัพย์สิงห์", "grade": "ป.6", "room": "2", "no": 3, "gender": "boy", "email": "14009.5547@edu.bangkok.go.th", "note": ""}, {"id": "5638", "name": "เด็กชายชญานนท์ โพธิ์เมือง", "grade": "ป.6", "room": "2", "no": 4, "gender": "boy", "email": "14009.5638@edu.bangkok.go.th", "note": ""}, {"id": "5640", "name": "เด็กชายธีระภัทร คะดุน", "grade": "ป.6", "room": "2", "no": 5, "gender": "boy", "email": "14009.5640@edu.bangkok.go.th", "note": ""}, {"id": "5652", "name": "เด็กชายตะวัน ระวิพานิช", "grade": "ป.6", "room": "2", "no": 6, "gender": "boy", "email": "14009.5652@edu.bangkok.go.th", "note": ""}, {"id": "5658", "name": "เด็กชายพรรณเชษฐ์ สว่างศรี", "grade": "ป.6", "room": "2", "no": 7, "gender": "boy", "email": "14009.5658@edu.bangkok.go.th", "note": ""}, {"id": "5751", "name": "เด็กชายธนกฤต จูมภาลี", "grade": "ป.6", "room": "2", "no": 8, "gender": "boy", "email": "14009.5751@edu.bangkok.go.th", "note": ""}, {"id": "5878", "name": "เด็กชายจิรายุ อุดมพันธ์", "grade": "ป.6", "room": "2", "no": 9, "gender": "boy", "email": "14009.5878@edu.bangkok.go.th", "note": ""}, {"id": "6501", "name": "เด็กชายธนาธิป เลิศชัย", "grade": "ป.6", "room": "2", "no": 10, "gender": "boy", "email": "14009.6501@edu.bangkok.go.th", "note": ""}, {"id": "6502", "name": "เด็กชายคุ้มเกล้า วรรณดิลก", "grade": "ป.6", "room": "2", "no": 11, "gender": "boy", "email": "14009.6502@edu.bangkok.go.th", "note": ""}, {"id": "6503", "name": "เด็กชายธนาทร พินธรรม", "grade": "ป.6", "room": "2", "no": 12, "gender": "boy", "email": "14009.6503@edu.bangkok.go.th", "note": ""}, {"id": "6504", "name": "เด็กชายคุณภัทร เที่ยงตรง", "grade": "ป.6", "room": "2", "no": 13, "gender": "boy", "email": "14009.6504@edu.bangkok.go.th", "note": ""}, {"id": "6925", "name": "เด็กชายภัคพล มัทกิจ", "grade": "ป.6", "room": "2", "no": 14, "gender": "boy", "email": "14009.6925@edu.bangkok.go.th", "note": ""}, {"id": "5552", "name": "เด็กหญิงกมลวรรณ ชัยเสนา", "grade": "ป.6", "room": "2", "no": 15, "gender": "girl", "email": "14009.5552@edu.bangkok.go.th", "note": ""}, {"id": "5563", "name": "เด็กหญิงจันทรรัตน์ ไข่รัศมี", "grade": "ป.6", "room": "2", "no": 16, "gender": "girl", "email": "14009.5563@edu.bangkok.go.th", "note": ""}, {"id": "5564", "name": "เด็กหญิงกวิสรา วรรณวิจิตร", "grade": "ป.6", "room": "2", "no": 17, "gender": "girl", "email": "14009.5564@edu.bangkok.go.th", "note": ""}, {"id": "5569", "name": "เด็กหญิงนันธิดา จูเปี่ยม", "grade": "ป.6", "room": "2", "no": 18, "gender": "girl", "email": "14009.5569@edu.bangkok.go.th", "note": ""}, {"id": "5645", "name": "เด็กหญิงหฤทชญา สุริวงศ์", "grade": "ป.6", "room": "2", "no": 19, "gender": "girl", "email": "14009.5645@edu.bangkok.go.th", "note": ""}, {"id": "5648", "name": "เด็กหญิงณัฐธิดา คงดี", "grade": "ป.6", "room": "2", "no": 20, "gender": "girl", "email": "14009.5648@edu.bangkok.go.th", "note": ""}, {"id": "5665", "name": "เด็กหญิงชุติกา บางบุญ", "grade": "ป.6", "room": "2", "no": 21, "gender": "girl", "email": "14009.5665@edu.bangkok.go.th", "note": ""}, {"id": "5666", "name": "เด็กหญิงจิดาภา เสือชุมแสง", "grade": "ป.6", "room": "2", "no": 22, "gender": "girl", "email": "14009.5666@edu.bangkok.go.th", "note": ""}, {"id": "5750", "name": "เด็กหญิงขวัญจิรา เขตนารี", "grade": "ป.6", "room": "2", "no": 23, "gender": "girl", "email": "14009.5750@edu.bangkok.go.th", "note": ""}, {"id": "5892", "name": "เด็กหญิงจรินทร์ทิพย์ จันทศักดิ์", "grade": "ป.6", "room": "2", "no": 24, "gender": "girl", "email": "14009.5892@edu.bangkok.go.th", "note": ""}, {"id": "6314", "name": "เด็กหญิงกมลวรรณ เนียมมา", "grade": "ป.6", "room": "2", "no": 25, "gender": "girl", "email": "14009.6314@edu.bangkok.go.th", "note": ""}, {"id": "6451", "name": "เด็กหญิงสิริกันยา ประเสริฐโสภา", "grade": "ป.6", "room": "2", "no": 26, "gender": "girl", "email": "14009.6451@edu.bangkok.go.th", "note": ""}, {"id": "6483", "name": "เด็กหญิงฉัตรชนก จีนฉาย", "grade": "ป.6", "room": "2", "no": 27, "gender": "girl", "email": "14009.6483@edu.bangkok.go.th", "note": ""}, {"id": "6505", "name": "เด็กหญิงณัฐณิชา แซ่เลี่ยว", "grade": "ป.6", "room": "2", "no": 28, "gender": "girl", "email": "14009.6505@edu.bangkok.go.th", "note": ""}, {"id": "6507", "name": "เด็กหญิงโรสนภา เพ็งจางค์", "grade": "ป.6", "room": "2", "no": 29, "gender": "girl", "email": "14009.6507@edu.bangkok.go.th", "note": ""}, {"id": "6926", "name": "เด็กหญิงไปรญา สายมายา", "grade": "ป.6", "room": "2", "no": 30, "gender": "girl", "email": "14009.6926@edu.bangkok.go.th", "note": ""}, {"id": "7128", "name": "เด็กหญิงปิยรัตน์ มาวงศ์นอก", "grade": "ป.6", "room": "2", "no": 31, "gender": "girl", "email": "14009.7128@edu.bangkok.go.th", "note": ""}, {"id": "5470", "name": "เด็กชายวุฒิชัย อุตะปะละ", "grade": "ป.6", "room": "3", "no": 1, "gender": "boy", "email": "14009.5470@edu.bangkok.go.th", "note": ""}, {"id": "5558", "name": "เด็กชายกฤตภพ จันทระ", "grade": "ป.6", "room": "3", "no": 2, "gender": "boy", "email": "14009.5558@edu.bangkok.go.th", "note": ""}, {"id": "5559", "name": "เด็กชายนันทวัฒน์ พลนวน", "grade": "ป.6", "room": "3", "no": 3, "gender": "boy", "email": "14009.5559@edu.bangkok.go.th", "note": ""}, {"id": "5560", "name": "เด็กชายประกาย สุริยะญาติ", "grade": "ป.6", "room": "3", "no": 4, "gender": "boy", "email": "14009.5560@edu.bangkok.go.th", "note": ""}, {"id": "5654", "name": "เด็กชายธาราดลย์ สุวรรณยุติ", "grade": "ป.6", "room": "3", "no": 5, "gender": "boy", "email": "14009.5654@edu.bangkok.go.th", "note": ""}, {"id": "5955", "name": "เด็กชายอนุโชค แสงนิล", "grade": "ป.6", "room": "3", "no": 6, "gender": "boy", "email": "14009.5955@edu.bangkok.go.th", "note": ""}, {"id": "5956", "name": "เด็กชายธนันวิทย์ เรือนจักร์", "grade": "ป.6", "room": "3", "no": 7, "gender": "boy", "email": "14009.5956@edu.bangkok.go.th", "note": ""}, {"id": "5957", "name": "เด็กชายชญตว์ ยิ้มแสง", "grade": "ป.6", "room": "3", "no": 8, "gender": "boy", "email": "14009.5957@edu.bangkok.go.th", "note": ""}, {"id": "5958", "name": "เด็กชายปวรปรัชญ์ แสละวงษ์", "grade": "ป.6", "room": "3", "no": 9, "gender": "boy", "email": "14009.5958@edu.bangkok.go.th", "note": ""}, {"id": "5959", "name": "เด็กชายปวีณ์กร แสละวงษ์", "grade": "ป.6", "room": "3", "no": 10, "gender": "boy", "email": "14009.5959@edu.bangkok.go.th", "note": ""}, {"id": "6484", "name": "เด็กชายฐตพัฒน์ คล้ายสุบรรณ", "grade": "ป.6", "room": "3", "no": 11, "gender": "boy", "email": "14009.6484@edu.bangkok.go.th", "note": ""}, {"id": "6498", "name": "เด็กชายอาทิตวราห์ ทองบ่อ", "grade": "ป.6", "room": "3", "no": 12, "gender": "boy", "email": "14009.6498@edu.bangkok.go.th", "note": ""}, {"id": "6500", "name": "เด็กชายสัจพงษ์ แซ่ฉิน", "grade": "ป.6", "room": "3", "no": 13, "gender": "boy", "email": "14009.6500@edu.bangkok.go.th", "note": ""}, {"id": "6508", "name": "เด็กชายจตุรเจริญคุณ บุญโต", "grade": "ป.6", "room": "3", "no": 14, "gender": "boy", "email": "14009.6508@edu.bangkok.go.th", "note": ""}, {"id": "5341", "name": "เด็กหญิงคีตพัฒธิ์ เตชะดี", "grade": "ป.6", "room": "3", "no": 15, "gender": "girl", "email": "14009.5341@edu.bangkok.go.th", "note": ""}, {"id": "5553", "name": "เด็กหญิงอลิสวรรณ์ พันธุสุข", "grade": "ป.6", "room": "3", "no": 16, "gender": "girl", "email": "14009.5553@edu.bangkok.go.th", "note": ""}, {"id": "5649", "name": "เด็กหญิงธิติกานต์ ปานคำ", "grade": "ป.6", "room": "3", "no": 17, "gender": "girl", "email": "14009.5649@edu.bangkok.go.th", "note": ""}, {"id": "5663", "name": "เด็กหญิงนรมน สุทธิสิทธิ", "grade": "ป.6", "room": "3", "no": 18, "gender": "girl", "email": "14009.5663@edu.bangkok.go.th", "note": ""}, {"id": "5664", "name": "เด็กหญิงปภาวรินท์ ขวัญเมือง", "grade": "ป.6", "room": "3", "no": 19, "gender": "girl", "email": "14009.5664@edu.bangkok.go.th", "note": ""}, {"id": "5960", "name": "เด็กหญิงเบญญาภา ชินภักดี", "grade": "ป.6", "room": "3", "no": 20, "gender": "girl", "email": "14009.5960@edu.bangkok.go.th", "note": ""}, {"id": "5962", "name": "เด็กหญิงพัญญุพักตร ม่วงเนียม", "grade": "ป.6", "room": "3", "no": 21, "gender": "girl", "email": "14009.5962@edu.bangkok.go.th", "note": ""}, {"id": "5963", "name": "เด็กหญิงกวินทิพย์ น้อยทอง", "grade": "ป.6", "room": "3", "no": 22, "gender": "girl", "email": "14009.5963@edu.bangkok.go.th", "note": ""}, {"id": "5964", "name": "เด็กหญิงภัทรวดี ศรีใหม่", "grade": "ป.6", "room": "3", "no": 23, "gender": "girl", "email": "14009.5964@edu.bangkok.go.th", "note": ""}, {"id": "6159", "name": "เด็กหญิงจิราวรรณ โสมี", "grade": "ป.6", "room": "3", "no": 24, "gender": "girl", "email": "14009.6159@edu.bangkok.go.th", "note": ""}, {"id": "6160", "name": "เด็กหญิงไปรยา นุ่มพยา", "grade": "ป.6", "room": "3", "no": 25, "gender": "girl", "email": "14009.6160@edu.bangkok.go.th", "note": ""}, {"id": "6295", "name": "เด็กหญิงจิตราพรรณ เดชารัตน์", "grade": "ป.6", "room": "3", "no": 26, "gender": "girl", "email": "14009.6295@edu.bangkok.go.th", "note": ""}, {"id": "6466", "name": "เด็กหญิงอาภากร จันทร์เพ็ญ", "grade": "ป.6", "room": "3", "no": 27, "gender": "girl", "email": "14009.6466@edu.bangkok.go.th", "note": ""}, {"id": "6696", "name": "เด็กหญิงอัณญาฌา สุขัน", "grade": "ป.6", "room": "3", "no": 28, "gender": "girl", "email": "14009.6696@edu.bangkok.go.th", "note": ""}, {"id": "6927", "name": "เด็กหญิงพิชสุกานต์ ประเสริฐอำนวย", "grade": "ป.6", "room": "3", "no": 29, "gender": "girl", "email": "14009.6927@edu.bangkok.go.th", "note": ""}, {"id": "7129", "name": "เด็กหญิงกุลธิดา สุจริยานุรักษ์", "grade": "ป.6", "room": "3", "no": 30, "gender": "girl", "email": "14009.7129@edu.bangkok.go.th", "note": ""}, {"id": "5352", "name": "เด็กชายณัฐวุฒิ สากลยุทธ", "grade": "ป.6", "room": "4", "no": 1, "gender": "boy", "email": "14009.5352@edu.bangkok.go.th", "note": ""}, {"id": "5546", "name": "เด็กชายคิรากร เผือกไทย", "grade": "ป.6", "room": "4", "no": 2, "gender": "boy", "email": "14009.5546@edu.bangkok.go.th", "note": ""}, {"id": "5636", "name": "เด็กชายนนทวิช อุ่นทุโล", "grade": "ป.6", "room": "4", "no": 3, "gender": "boy", "email": "14009.5636@edu.bangkok.go.th", "note": ""}, {"id": "5637", "name": "เด็กชายคุณากร มีศรี", "grade": "ป.6", "room": "4", "no": 4, "gender": "boy", "email": "14009.5637@edu.bangkok.go.th", "note": ""}, {"id": "5642", "name": "เด็กชายพสิษฐ์ พุทธรักษ์", "grade": "ป.6", "room": "4", "no": 5, "gender": "boy", "email": "14009.5642@edu.bangkok.go.th", "note": ""}, {"id": "5656", "name": "เด็กชายเกรียงศักดิ์ ไวทยะนิพีร์", "grade": "ป.6", "room": "4", "no": 6, "gender": "boy", "email": "14009.5656@edu.bangkok.go.th", "note": ""}, {"id": "5754", "name": "เด็กชายกันย์ณภัทธ พุ่มไสว", "grade": "ป.6", "room": "4", "no": 7, "gender": "boy", "email": "14009.5754@edu.bangkok.go.th", "note": ""}, {"id": "5894", "name": "เด็กชายอริย์ธัช วริศวงษ์กุล", "grade": "ป.6", "room": "4", "no": 8, "gender": "boy", "email": "14009.5894@edu.bangkok.go.th", "note": ""}, {"id": "5965", "name": "เด็กชายซอ โอ", "grade": "ป.6", "room": "4", "no": 9, "gender": "boy", "email": "14009.5965@edu.bangkok.go.th", "note": ""}, {"id": "5966", "name": "เด็กชายธีรวิทย์ กลั่นแก่นเวช", "grade": "ป.6", "room": "4", "no": 10, "gender": "boy", "email": "14009.5966@edu.bangkok.go.th", "note": ""}, {"id": "6229", "name": "เด็กชายปกรณ์เกียรติ เรืองสาร", "grade": "ป.6", "room": "4", "no": 11, "gender": "boy", "email": "14009.6229@edu.bangkok.go.th", "note": ""}, {"id": "6161", "name": "เด็กชายสิบทิศ ปรานบุญฤทธิ์", "grade": "ป.6", "room": "4", "no": 12, "gender": "boy", "email": "14009.6161@edu.bangkok.go.th", "note": ""}, {"id": "6162", "name": "เด็กชายอนันทศักดิ์ ทนงสำโรง", "grade": "ป.6", "room": "4", "no": 13, "gender": "boy", "email": "14009.6162@edu.bangkok.go.th", "note": ""}, {"id": "6496", "name": "เด็กชายวัชรินทร์ ตรีศิลา", "grade": "ป.6", "room": "4", "no": 14, "gender": "boy", "email": "14009.6496@edu.bangkok.go.th", "note": ""}, {"id": "6495", "name": "เด็กชายภากร บุญโสม", "grade": "ป.6", "room": "4", "no": 15, "gender": "boy", "email": "14009.6495@edu.bangkok.go.th", "note": ""}, {"id": "5339", "name": "เด็กหญิงจันทกานต์ ภู่อำไพ", "grade": "ป.6", "room": "4", "no": 16, "gender": "girl", "email": "14009.5339@edu.bangkok.go.th", "note": ""}, {"id": "5554", "name": "เด็กหญิงสมหญิง เกตุกรรณา", "grade": "ป.6", "room": "4", "no": 17, "gender": "girl", "email": "14009.5554@edu.bangkok.go.th", "note": ""}, {"id": "5557", "name": "เด็กหญิงปุญญิศา ม่วงสี", "grade": "ป.6", "room": "4", "no": 18, "gender": "girl", "email": "14009.5557@edu.bangkok.go.th", "note": ""}, {"id": "5567", "name": "เด็กหญิงสรัญญา ถาวร", "grade": "ป.6", "room": "4", "no": 19, "gender": "girl", "email": "14009.5567@edu.bangkok.go.th", "note": ""}, {"id": "5650", "name": "เด็กหญิงธัญลักษณ์ เกษโกมล", "grade": "ป.6", "room": "4", "no": 20, "gender": "girl", "email": "14009.5650@edu.bangkok.go.th", "note": ""}, {"id": "5895", "name": "เด็กหญิงอัญนา คุ้มโต", "grade": "ป.6", "room": "4", "no": 21, "gender": "girl", "email": "14009.5895@edu.bangkok.go.th", "note": ""}, {"id": "5968", "name": "เด็กหญิงกวินทิพย์ ปูนขุนทด", "grade": "ป.6", "room": "4", "no": 22, "gender": "girl", "email": "14009.5968@edu.bangkok.go.th", "note": ""}, {"id": "5969", "name": "เด็กหญิงบุณยาพร สัณฐิติเวช", "grade": "ป.6", "room": "4", "no": 23, "gender": "girl", "email": "14009.5969@edu.bangkok.go.th", "note": ""}, {"id": "5970", "name": "เด็กหญิงธัญจิรา ผิวเหลือง", "grade": "ป.6", "room": "4", "no": 24, "gender": "girl", "email": "14009.5970@edu.bangkok.go.th", "note": ""}, {"id": "5971", "name": "เด็กหญิงสุชัญญา ชาปัด", "grade": "ป.6", "room": "4", "no": 25, "gender": "girl", "email": "14009.5971@edu.bangkok.go.th", "note": ""}, {"id": "6163", "name": "เด็กหญิงญามิณทร์ จุไข่", "grade": "ป.6", "room": "4", "no": 26, "gender": "girl", "email": "14009.6163@edu.bangkok.go.th", "note": ""}, {"id": "6497", "name": "เด็กหญิงบุษกร ปาลกะวงศ์ ณ อยุธยา", "grade": "ป.6", "room": "4", "no": 27, "gender": "girl", "email": "14009.6497@edu.bangkok.go.th", "note": ""}, {"id": "6705", "name": "เด็กหญิงกัญญาพัชร ธนาเดชวิวัฒน์", "grade": "ป.6", "room": "4", "no": 28, "gender": "girl", "email": "14009.6705@edu.bangkok.go.th", "note": ""}, {"id": "6929", "name": "เด็กหญิงพัทธ์ธีรา เหล็กคม", "grade": "ป.6", "room": "4", "no": 29, "gender": "girl", "email": "14009.6929@edu.bangkok.go.th", "note": ""}, {"id": "6936", "name": "เด็กหญิงกนกวรรณ บูชา", "grade": "ป.6", "room": "4", "no": 30, "gender": "girl", "email": "14009.6936@edu.bangkok.go.th", "note": ""}]</script>
 <script>
 const CURRICULUM_TOPICS = {
   "ป.4": [{ id: "p4_all", label: "รวมทุกเรื่อง ป.4 (วิทยาการคำนวณ)" }],
@@ -1403,9 +1440,19 @@ function renderAvatarSVG(avatarId, size = 40) {
 }
 
 function getStudentAvatar(st) {
-  if (!st.avatar) st.avatar = st.id % 2 === 0 ? "starter_girl" : "starter_boy";
+  if (!st.avatar) st.avatar = st.gender === "girl" ? "starter_girl" : "starter_boy";
   if (!Array.isArray(st.unlockedAvatars)) st.unlockedAvatars = ["starter_boy", "starter_girl"];
   return st.avatar;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(id);
+  }
 }
 
 const _rawEmbedded = (() => {
@@ -1434,6 +1481,7 @@ function buildInitialStudentsByRoom() {
     const sid = String(r.id);
     byRoom[key].push({
       id: Number(r.id), studentId: sid, pin: sid, no: Number(r.no), name: r.name,
+      email: r.email || (/^\d{4,6}$/.test(sid) ? `14009.${sid}@edu.bangkok.go.th` : ""),
       gender: r.gender || "boy", avatar: r.gender === "girl" ? "starter_girl" : "starter_boy",
       unlockedAvatars: ["starter_boy", "starter_girl"], attendance: "present",
       behaviorPts: 0, coins: 0, examScore: 0, submissions: {}
@@ -1708,9 +1756,16 @@ function renderAvatarHall() {
     myBanner.style.display = "none"; myTasksCard.style.display = "none"; myShopCard.style.display = "none"; myPinCard.style.display = "none";
   }
   const hallPodium = document.getElementById("hall-podium-box");
-  const sortedTop = [...getActiveStudents()].sort((a, b) => (b.behaviorPts + b.coins) - (a.behaviorPts + a.coins));
+  const getRankScore = (s) => (s.behaviorPts || 0) + (s.totalCoinsEarned ?? s.coins ?? 0);
+  const sortedTop = [...getActiveStudents()].sort((a, b) => getRankScore(b) - getRankScore(a));
   const t3 = sortedTop.slice(0, 3);
-  hallPodium.innerHTML = [t3[1], t3[0], t3[2]].map((s, idx) => s ? `<div class="podium-item podium-${idx===1?1:(idx===0?2:3)}"><div class="podium-rank">${["🥈 อันดับ 2", "🥇 อันดับ 1", "🥉 อันดับ 3"][idx]}</div><div>${renderAvatarSVG(getStudentAvatar(s), idx===1?64:52)}</div><div class="podium-name">${escapeHtml(getStudentDisplayName(s))}</div><div class="podium-score">⭐ ${s.behaviorPts} • 🪙 ${s.coins}</div></div>` : "").join("");
+  hallPodium.innerHTML = [t3[1], t3[0], t3[2]].map((s, idx) => {
+    const rankLbl = ["🥈 อันดับ 2", "🥇 อันดับ 1", "🥉 อันดับ 3"][idx];
+    const podCls = idx === 1 ? 1 : (idx === 0 ? 2 : 3);
+    return s
+      ? `<div class="podium-item podium-${podCls}"><div class="podium-rank">${rankLbl}</div><div>${renderAvatarSVG(getStudentAvatar(s), idx===1?64:52)}</div><div class="podium-name">${escapeHtml(getStudentDisplayName(s))}</div><div class="podium-score">⭐ ${s.behaviorPts} • 🪙 ${s.totalCoinsEarned ?? s.coins}</div></div>`
+      : `<div class="podium-item podium-${podCls}" style="opacity:0.55;"><div class="podium-rank">${rankLbl}</div><div class="podium-name" style="color:var(--muted); margin-top:16px;">รอผู้ท้าชิง</div></div>`;
+  }).join("");
   document.getElementById("avatar-hall-grid").innerHTML = students.map(s => `<div class="avatar-hall-card ${me && me.id===s.id?'is-me':''}" style="${(s.status||'normal')==='transfer_out'?'opacity:0.55;':''}">${renderAvatarSVG(getStudentAvatar(s), 70)}<div style="font-family:var(--font-head); font-weight:700; font-size:0.88rem;">${s.no}. ${escapeHtml(getStudentDisplayName(s))}</div>${(s.status||'normal')==='transfer_out'?'<span class="badge badge-danger">ย้ายออก</span>':''}</div>`).join("");
 }
 
@@ -3032,6 +3087,22 @@ window.selectGameMode = function(id) {
 document.getElementById("g-level").addEventListener("change", () => { renderGameSetup(); renderExternalGames(); });
 document.getElementById("g-start-btn").addEventListener("click", launchGame);
 
+window.openBuiltinCodeQuest = function() {
+  const tpl = document.getElementById("code-quest-tpl");
+  const frame = document.getElementById("builtin-game-frame");
+  const modal = document.getElementById("builtin-game-modal");
+  if (!tpl || !frame || !modal) return;
+  frame.srcdoc = "<!DOCTYPE html>" + tpl.innerHTML;
+  modal.classList.add("open");
+};
+
+document.getElementById("builtin-game-close-btn").addEventListener("click", () => {
+  const frame = document.getElementById("builtin-game-frame");
+  const modal = document.getElementById("builtin-game-modal");
+  if (modal) modal.classList.remove("open");
+  if (frame) frame.srcdoc = "";
+});
+
 function renderExternalGames() {
   const grid = document.getElementById("external-games-grid");
   const badge = document.getElementById("ext-game-count-badge");
@@ -3039,12 +3110,23 @@ function renderExternalGames() {
   const lvl = document.getElementById("g-level")?.value || state.grade || "ป.5";
   const all = Array.isArray(state.externalGames) ? state.externalGames : [];
   const list = state.teacherMode ? all : all.filter(g => g.grade === "all" || g.grade === lvl);
-  if (badge) badge.textContent = `${list.length} เกม`;
-  if (!list.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1; padding:18px; text-align:center; color:var(--muted); background:var(--surface-alt); border:2px dashed var(--border); border-radius:16px;">ยังไม่มีลิงก์เกมภายนอกสำหรับ ${escapeHtml(lvl)} — ${state.teacherMode ? 'คุณครูสามารถเพิ่มลิงก์เกมด้านบนได้เลยครับ' : 'รอคุณครูเพิ่มเกมเพิ่มเติม'}</div>`;
-    return;
-  }
-  grid.innerHTML = list.map(g => {
+  if (badge) badge.textContent = `${list.length + 1} เกม`;
+  const builtinCard = `
+    <div class="game-mode-card selected" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; cursor:default;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <span class="mode-icon-pill" style="margin-bottom:0;">🤖</span>
+          <span class="badge badge-success">🌟 เกมในตัว (20 ด่าน)</span>
+        </div>
+        <div style="font-family:var(--font-head); font-weight:700; font-size:0.98rem; margin-bottom:4px;">Code Quest: Zero Waste 3D</div>
+        <div style="font-size:0.82rem; color:var(--muted);">เกมกระดานภารกิจเขียนโค้ด × โรงเรียนปลอดขยะ (ทุกระดับชั้น ป.4–ป.6)</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openBuiltinCodeQuest()">🚀 เปิดเล่นเกมทันที</button>
+      </div>
+    </div>
+  `;
+  grid.innerHTML = builtinCard + list.map(g => {
     const safeUrl = /^https?:\/\//i.test(g.url || "") ? g.url : "#";
     const gradeLabel = g.grade === "all" ? "ทุกระดับชั้น" : g.grade;
     return `
@@ -3211,6 +3293,7 @@ window.use5050 = function() {
 
 window.submitAnswer = function(chosen) {
   if (gameState.answered) return;
+  clearGameTimer();
   gameState.answered = true;
   const q = gameState.questions[gameState.idx];
   const btns = document.querySelectorAll(".option-btn");
@@ -3234,7 +3317,7 @@ window.submitAnswer = function(chosen) {
       <div style="font-weight:700; color:${ok ? 'var(--success)' : 'var(--danger)'}; margin-bottom:4px;">
         ${ok ? '✅ ถูกต้อง! เก่งมาก (+10 คะแนน)' : '❌ ยังไม่ถูกนะ! ลองดูคำอธิบาย'}
       </div>
-      <div>${q.exp}</div>
+      <div>${escapeHtml(q.exp)}</div>
       <div style="margin-top:12px;">
         <button type="button" class="btn btn-primary" onclick="nextQuestion()">
           ${gameState.idx + 1 >= gameState.questions.length || gameState.bossHp <= 0 || gameState.playerHp <= 0 ? '🏁 ดูผลสรุปเกม' : 'ข้อถัดไป →'}
@@ -3780,7 +3863,7 @@ document.getElementById("rs-status").addEventListener("change", (e) => {
 });
 
 let _uidSeq = 0;
-function createStudentObj({ id, no, name, gender, status, statusDate }) {
+function createStudentObj({ id, no, name, email, gender, status, statusDate }) {
   const isSpecial = status === "special" || String(name).includes("*");
   const cleanName = String(name).replace(/\s*\*+\s*$/, "").trim();
   const finalStatus = isSpecial ? "special" : (status || "normal");
@@ -3796,12 +3879,14 @@ function createStudentObj({ id, no, name, gender, status, statusDate }) {
     if (usedIds.has(sid)) sid = String(Date.now() + (++_uidSeq));
   }
   const numId = usedIds.has(String(Number(sid))) ? (Date.now() + (++_uidSeq)) : (Number(sid) || (Date.now() + (++_uidSeq)));
+  const cleanEmail = String(email || "").trim() || (/^\d{4,6}$/.test(sid) ? `14009.${sid}@edu.bangkok.go.th` : "");
   return {
     id: numId,
     studentId: sid,
     pin: sid,
     no: Number(no) || 1,
     name: cleanName,
+    email: cleanEmail,
     gender: gender === "girl" ? "girl" : "boy",
     status: finalStatus,
     statusDate: statusDate || "",
@@ -3839,41 +3924,106 @@ document.getElementById("rs-add-btn").addEventListener("click", () => {
   renderAll();
 });
 
+const ROSTER_TEMPLATE_CSV = [
+  ["ชั้น", "ห้อง", "รหัสนักเรียน", "เลขที่", "ชื่อ-นามสกุล", "อีเมล (@edu.bangkok.go.th)", "เพศ(boy/girl)"],
+  ["ป.4", "1", "5974", "1", "เด็กชายภาคิน จามรมาน", "14009.5974@edu.bangkok.go.th", "boy"],
+  ["ป.5", "2", "5728", "1", "เด็กชายตัวอย่าง ใจดี", "14009.5728@edu.bangkok.go.th", "boy"],
+  ["ป.6", "1", "5463", "18", "เด็กหญิงศรีสุรางค์ กรรฤทธิ์", "14009.5463@edu.bangkok.go.th", "girl"]
+];
+
+document.getElementById("roster-template-csv-btn").addEventListener("click", () => {
+  downloadCsvWithBom("SmartClassroom_Roster_Template_AllRooms.csv", ROSTER_TEMPLATE_CSV);
+});
+
+document.getElementById("roster-template-copy-btn").addEventListener("click", () => {
+  const txt = ROSTER_TEMPLATE_CSV.map(r => r.join(", ")).join("\n");
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  const msg = document.getElementById("roster-import-msg");
+  msg.style.color = "var(--success)";
+  msg.textContent = "📋 คัดลอกเทมเพลตรายชื่อ (ครบทุกห้อง) เรียบร้อยแล้ว";
+});
+
 function parseAndImportRosterText(rawText) {
   const text = String(rawText || "").replace(/^\uFEFF/, "");
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const mode = document.getElementById("roster-import-mode").value;
-  const students = mode === "replace" ? [] : [...getStudents()];
+  const scope = document.getElementById("roster-import-scope")?.value || "room";
+  let detectedGrade = state.grade;
   let added = 0;
+  const touchedRooms = new Set();
 
-  lines.forEach((line, idx) => {
+  if (mode === "replace") {
+    if (scope === "all") {
+      Object.keys(state.studentsByRoom).forEach(k => { state.studentsByRoom[k] = []; });
+    } else {
+      state.studentsByRoom[getRoomKey()] = [];
+    }
+  }
+
+  lines.forEach((line) => {
+    const gm = line.match(/(ป\.[4-6])/);
+    if (gm && (line.includes("ปพ.5") || line.includes("ประถมศึกษา"))) {
+      detectedGrade = gm[1];
+      return;
+    }
     const cols = line.split(/[,\t]/).map(c => c.replace(/^["']|["']$/g, "").trim());
-    if (idx === 0 && (cols[0].includes("รหัส") || cols[0].includes("เลขที่") || (cols[1] && cols[1].includes("ชื่อ")))) return;
-    let id = "", no = students.length + 1, name = "", gender = "boy";
-    if (cols.length >= 3) {
+    if (!cols.length) return;
+    if (cols[0].includes("รหัส") || cols[0].includes("ชั้น") || cols[0].includes("เลขที่") || (cols[1] && cols[1].includes("ชื่อ"))) return;
+
+    let grade = state.grade, room = state.room || "1", id = "", no = 1, name = "", email = "", gender = "";
+
+    if (scope === "all" && /^ป\.[4-6]$/.test(cols[0]) && cols.length >= 5) {
+      // Template format: ชั้น, ห้อง, รหัส, เลขที่, ชื่อ-นามสกุล, [อีเมล], [เพศ]
+      grade = cols[0];
+      room = (cols[1].match(/\d+/) || [room])[0];
+      id = cols[2];
+      no = Number(cols[3]) || 1;
+      name = cols[4];
+      email = (cols[5] && cols[5].includes("@")) ? cols[5] : "";
+      gender = cols[6] || "";
+    } else if (/^\d{4,6}$/.test(cols[0]) && cols.length >= 4 && (/ห้อง/i.test(cols[2]) || /^[1-4]$/.test(cols[2]))) {
+      // BMA ปพ.5 format: รหัส, เลขที่, ห้อง, ชื่อ-นามสกุล, [อีเมล]
+      grade = detectedGrade;
+      room = (cols[2].match(/\d+/) || [room])[0];
       id = cols[0];
-      no = Number(cols[1]) || (students.length + 1);
+      no = Number(cols[1]) || 1;
+      name = cols[3];
+      email = (cols[4] && cols[4].includes("@")) ? cols[4] : "";
+    } else if (cols.length >= 3) {
+      id = cols[0];
+      no = Number(cols[1]) || 1;
       name = cols[2];
-      gender = (cols[3] || "").toLowerCase().includes("girl") || name.includes("หญิง") ? "girl" : "boy";
+      if (cols[3] && cols[3].includes("@")) email = cols[3];
+      else gender = cols[3] || "";
     } else if (cols.length === 2) {
-      no = Number(cols[0]) || (students.length + 1);
+      no = Number(cols[0]) || 1;
       name = cols[1];
-      gender = name.includes("หญิง") ? "girl" : "boy";
     } else {
       name = cols[0];
-      gender = name.includes("หญิง") ? "girl" : "boy";
     }
-    if (!name) return;
-    students.push(createStudentObj({ id, no, name, gender, status: name.includes("*") ? "special" : "normal" }));
+
+    if (!name || !/[^\d,\s]/.test(name)) return;
+    const targetKey = scope === "all" ? `${grade}/${room}` : getRoomKey();
+    if (!state.studentsByRoom[targetKey]) state.studentsByRoom[targetKey] = [];
+    const targetArr = state.studentsByRoom[targetKey];
+    const resolvedGender = (gender.toLowerCase().includes("girl") || name.includes("หญิง") || name.includes("น.ส.")) ? "girl" : "boy";
+    const existing = id ? targetArr.find(s => String(s.studentId) === String(id)) : null;
+    if (existing && mode === "append") {
+      existing.no = Number(no) || existing.no;
+      existing.name = name.replace(/\s*\*+\s*$/, "").trim();
+      if (email) existing.email = email;
+    } else {
+      targetArr.push(createStudentObj({ id, no, name, email, gender: resolvedGender, status: name.includes("*") ? "special" : "normal" }));
+    }
+    touchedRooms.add(targetKey);
     added++;
   });
 
   const msg = document.getElementById("roster-import-msg");
   if (!added) { msg.style.color = "var(--danger)"; msg.textContent = "⚠️ ไม่พบรายชื่อที่นำเข้าได้"; return; }
-  students.sort((a, b) => a.no - b.no);
-  state.studentsByRoom[getRoomKey()] = students;
+  touchedRooms.forEach(rk => state.studentsByRoom[rk].sort((a, b) => a.no - b.no));
   msg.style.color = "var(--success)";
-  msg.textContent = `✅ นำเข้าสำเร็จ ${added} คน (${mode === "replace" ? "แทนที่รายชื่อเดิม" : "เพิ่มต่อจากเดิม"})`;
+  msg.textContent = `✅ นำเข้าสำเร็จ ${added} คน (${touchedRooms.size} ห้องเรียน • ${mode === "replace" ? "แทนที่เดิม" : "เพิ่ม/อัปเดต"})`;
   saveState();
   renderAll();
 }
@@ -3922,11 +4072,60 @@ window.deleteRosterStudent = function(sid) {
   });
 };
 
+document.getElementById("copy-room-emails-btn").addEventListener("click", () => {
+  const emails = getActiveStudents().map(s => s.email).filter(Boolean);
+  if (navigator.clipboard && emails.length) navigator.clipboard.writeText(emails.join(", ")).catch(() => {});
+  const el = document.getElementById("copy-email-msg");
+  el.textContent = emails.length ? `✅ คัดลอกอีเมลห้อง ${getRoomKey()} จำนวน ${emails.length} คนเรียบร้อยแล้ว (นำไปวางเชิญเข้า Google Classroom ได้ทันที)` : "⚠️ ยังไม่มีอีเมลในห้องนี้";
+  setTimeout(() => { el.textContent = ""; }, 3500);
+});
+
+document.getElementById("copy-grade-emails-btn").addEventListener("click", () => {
+  const emails = [];
+  ["1", "2", "3", "4"].forEach(r => {
+    (state.studentsByRoom[`${state.grade}/${r}`] || []).forEach(s => {
+      if ((s.status || "normal") !== "transfer_out" && s.email) emails.push(s.email);
+    });
+  });
+  if (navigator.clipboard && emails.length) navigator.clipboard.writeText(emails.join(", ")).catch(() => {});
+  const el = document.getElementById("copy-email-msg");
+  el.textContent = emails.length ? `✅ คัดลอกอีเมลชั้น ${state.grade} ทั้งหมด ${emails.length} คนเรียบร้อยแล้ว` : "⚠️ ยังไม่มีอีเมลในระดับชั้นนี้";
+  setTimeout(() => { el.textContent = ""; }, 3500);
+});
+
 function renderRoster() {
   const students = getStudents();
   const filter = document.getElementById("roster-filter-status").value;
   const counts = { normal: 0, transfer_in: 0, transfer_out: 0, special: 0 };
   students.forEach(s => { const st = s.status || "normal"; counts[st] = (counts[st] || 0) + 1; });
+
+  // School-wide Email Analytics across all 12 rooms
+  let totalAll = 0, bmaEmailAll = 0;
+  Object.values(state.studentsByRoom || {}).forEach(arr => (arr || []).forEach(s => {
+    totalAll++;
+    if (s.email && /@edu\.bangkok\.go\.th$/i.test(s.email)) bmaEmailAll++;
+  }));
+  const roomEmailCount = students.filter(s => s.email && /@edu\.bangkok\.go\.th$/i.test(s.email)).length;
+  const eaEl = document.getElementById("roster-email-analytics");
+  if (eaEl) {
+    eaEl.innerHTML = `
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <span class="badge badge-success">🌐 ทั้งโรงเรียน: ${bmaEmailAll} / ${totalAll} คน (${totalAll ? Math.round((bmaEmailAll / totalAll) * 100) : 0}%)</span>
+        <span class="badge badge-info">📌 ห้อง ${getRoomKey()}: ${roomEmailCount} / ${students.length} คน</span>
+        <span class="badge badge-gold">🏫 รูปแบบ: 14009.&lt;รหัส&gt;@edu.bangkok.go.th</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; color:var(--muted); font-size:0.84rem;">
+        <div style="padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt);">
+          <strong style="color:var(--ink);">1. เชิญเข้า Google Classroom</strong><br>กดปุ่ม "คัดลอกอีเมล" แล้ววางในช่องเชิญนักเรียนของ Google Classroom ได้ทันทีทั้งห้อง
+        </div>
+        <div style="padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt);">
+          <strong style="color:var(--ink);">2. แชร์ Drive เฉพาะโรงเรียน</strong><br>จำกัดสิทธิ์โฟลเดอร์ Google Drive เฉพาะโดเมน <code>@edu.bangkok.go.th</code> ป้องกันคนนอกเข้าถึง
+        </div>
+        <div style="padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt);">
+          <strong style="color:var(--ink);">3. ยืนยันตัวตน &amp; ส่งงาน</strong><br>ใช้อีเมลผูกกับรหัสนักเรียน (<code>14009.&lt;รหัส&gt;</code>) เพื่อตรวจเช็กผู้ส่งงานและส่งออกรายงาน ปพ.5 ได้แม่นยำ
+        </div>
+      </div>`;
+  }
 
   document.getElementById("roster-kpis").innerHTML = `
     <div class="kpi-card"><div class="kpi-label">รายชื่อทั้งหมดในห้อง</div><div class="kpi-val">${students.length}</div><div class="kpi-sub">นำมาคิดคะแนน ${students.length - counts.transfer_out} คน</div></div>
@@ -3942,6 +4141,7 @@ function renderRoster() {
       <td>${s.no}</td>
       <td><code>${escapeHtml(s.studentId || s.id)}</code></td>
       <td><div class="avatar-student-cell">${renderAvatarSVG(getStudentAvatar(s), 30)}<strong>${escapeHtml(getStudentDisplayName(s))}</strong></div></td>
+      <td><code style="font-size:0.8rem;">${escapeHtml(s.email || "-")}</code></td>
       <td>
         <select aria-label="สถานะของ ${escapeHtml(s.name)}" onchange="updateStudentStatus(${s.id}, this.value)">
           <option value="normal" ${st==='normal'?'selected':''}>ปกติ</option>
@@ -3953,7 +4153,7 @@ function renderRoster() {
       <td>${showDate ? `<input type="date" value="${s.statusDate || ''}" onchange="updateStudentStatusDate(${s.id}, this.value)">` : '<span style="color:var(--muted);">-</span>'}</td>
       <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteRosterStudent(${s.id})">🗑️ ลบ</button></td>
     </tr>`;
-  }).join("") : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">ไม่มีรายชื่อในหมวดหมู่นี้</td></tr>`;
+  }).join("") : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">ไม่มีรายชื่อในหมวดหมู่นี้</td></tr>`;
 }
 
 function renderAll() {
@@ -3964,5 +4164,656 @@ document.getElementById("att-date").valueAsDate = new Date();
 renderGameSetup();
 renderAll();
 </script>
+<template id="code-quest-tpl"><html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Quest: Zero Waste 3D — เกมกระดานภารกิจเขียนโค้ด โรงเรียนปลอดขยะ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-deep: #070d19;
+      --bg-slate: #0f172a;
+      --surface: #162033;
+      --surface-elevated: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-main: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: radial-gradient(circle at 18% 12%, #13223d 0%, var(--bg-deep) 58%, #040812 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 40%, #152542 0%, #0b1324 72%, #070d19 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .block-executing {
+      box-shadow: 0 0 0 2px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.55) !important;
+      background: rgba(6, 182, 212, 0.22) !important;
+      transform: translateX(4px);
+    }
+    .loop-target-active {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 16px rgba(251, 191, 36, 0.3);
+    }
+    @keyframes starPop {
+      0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+      70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-star-pop { animation: starPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .btn-neon { transition: transform 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
+    .btn-neon:active:not(:disabled) { transform: scale(0.97); }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div class="min-h-screen flex flex-col max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 gap-3 sm:gap-4">
+    <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+          <i class="fa-solid fa-robot text-slate-950 text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <span>Code Quest</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Zero Waste 3D</span>
+          </h1>
+          <p class="text-xs text-slate-400">เกมกระดานภารกิจเขียนโค้ด × โรงเรียนปลอดขยะ (Zero Waste School)</p>
+        </div>
+      </div>
+      <nav aria-label="เลือกด่าน" class="flex items-center gap-1.5 flex-wrap" id="levelSelector"></nav>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60" role="group" aria-label="เลือกตัวละคร">
+          <button type="button" data-char="bozo" class="char-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 transition">Bozo</button>
+          <button type="button" data-char="thanya" class="char-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition">ธัญญ่า</button>
+          <button type="button" data-char="tonkla" class="char-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white border border-transparent transition">ต้นกล้า</button>
+        </div>
+        <button id="labelToggleBtn" type="button" class="btn-neon flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-slate-300 text-xs font-medium">
+          <i class="fa-solid fa-tag"></i><span>ป้าย อ/ร/ท/ด</span>
+        </button>
+        <button id="ecoDashboardBtn" type="button" class="btn-neon flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold">
+          <i class="fa-solid fa-chart-pie"></i><span>สถิติ &amp; เกียรติบัตร</span>
+        </button>
+        <button id="teacherModeBtn" type="button" class="btn-neon flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+          <i class="fa-solid fa-chalkboard-user"></i><span>เฉลยครู</span>
+        </button>
+        <button id="viewToggleBtn" type="button" class="btn-neon flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-medium">
+          <i class="fa-solid fa-cube" id="viewToggleIcon"></i><span id="viewToggleLabel">3D Isometric</span>
+        </button>
+        <button id="soundToggleBtn" type="button" aria-label="เปิดหรือปิดเสียง" class="btn-neon w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/50 text-emerald-400 flex items-center justify-center">
+          <i class="fa-solid fa-volume-high" id="soundToggleIcon"></i>
+        </button>
+      </div>
+    </header>
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <section class="lg:col-span-7 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700/60">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="levelBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">ด่าน 1</span>
+              <span id="tierBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">แบบเรียงลำดับ</span>
+              <h2 id="levelTitle" class="text-base sm:text-lg font-bold text-white">ก้าวแรกของ Bozo</h2>
+            </div>
+            <p id="levelMission" class="text-xs sm:text-sm text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="hintBtn" type="button" class="btn-neon flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-xs font-semibold">
+              <i class="fa-solid fa-lightbulb"></i><span>ขอคำใบ้</span>
+            </button>
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-xs sm:text-sm font-semibold text-emerald-300">
+              <i class="fa-solid fa-recycle text-emerald-400"></i><span>ขยะที่เก็บ:</span><span id="dotCounter">0 / 1</span>
+            </div>
+          </div>
+        </div>
+        <div id="statusBanner" class="rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/70 text-slate-300 transition-colors">
+          <i id="statusIcon" class="fa-solid fa-circle-info text-cyan-400"></i><span id="statusText"></span>
+        </div>
+        <div id="canvasWrapper" class="canvas-stage flex-1 min-h-[340px] sm:min-h-[430px] lg:min-h-[490px] rounded-xl border border-slate-700/60">
+          <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+          <div class="absolute top-3 left-3 pointer-events-none px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-700/60 text-[11px] text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-compass text-cyan-400"></i><span id="facingLabel">หันหน้า: ตะวันออก (ขวา)</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] sm:text-xs text-slate-400">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-cyan-400"></span>จุดเริ่มต้น</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400"></span>จุดคัดแยกขยะ</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500"></span>เขตอันตราย</span>
+          </div>
+          <span id="parHint" class="text-amber-300/90 font-medium"></span>
+        </div>
+      </section>
+      <section class="lg:col-span-5 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2"><i class="fa-solid fa-cubes text-cyan-400"></i><span>ชุดบล็อกคำสั่ง</span></h3>
+            <span id="insertTargetBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">เพิ่มที่: สคริปต์หลัก</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="commandPalette">
+            <button type="button" data-cmd="FORWARD" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-arrow-up text-cyan-300"></i><span>เดินหน้า</span></button>
+            <button type="button" data-cmd="TURN_LEFT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-rotate-left text-sky-300"></i><span>เลี้ยวซ้าย 90°</span></button>
+            <button type="button" data-cmd="TURN_RIGHT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-rotate-right text-indigo-300"></i><span>เลี้ยวขวา 90°</span></button>
+            <button type="button" data-cmd="COLLECT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-recycle text-emerald-300"></i><span>เก็บแยกขยะ</span></button>
+            <button type="button" data-cmd="LOOP_2" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-repeat text-amber-300"></i><span>วนซ้ำ x2</span></button>
+            <button type="button" data-cmd="LOOP_3" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/40 text-orange-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-repeat text-orange-300"></i><span>วนซ้ำ x3</span></button>
+            <button type="button" data-cmd="IF_DOT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-code-branch text-fuchsia-300"></i><span>ถ้าเจอขยะ → เก็บ</span></button>
+            <button type="button" data-cmd="IF_BLOCKED_RIGHT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-shuffle text-violet-300"></i><span>ถ้าตัน → เลี้ยวขวา</span></button>
+            <button type="button" data-cmd="IF_BLOCKED_LEFT" class="cmd-btn btn-neon flex items-center gap-2 px-3 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-semibold"><i class="fa-solid fa-shuffle text-purple-300"></i><span>ถ้าตัน → เลี้ยวซ้าย</span></button>
+          </div>
+        </div>
+        <div class="flex-1 flex flex-col min-h-[240px] max-h-[420px] lg:max-h-none bg-slate-950/65 rounded-xl border border-slate-700/60 overflow-hidden">
+          <div class="px-3 py-2 bg-slate-900/90 border-b border-slate-700/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-code text-emerald-400 text-xs"></i><span class="text-xs sm:text-sm font-semibold text-slate-200">พื้นที่ต่อบล็อกคำสั่ง</span>
+              <span id="blockCountPill" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 บล็อก</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="exitLoopTargetBtn" type="button" class="hidden btn-neon text-[11px] px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40"><i class="fa-solid fa-reply mr-1"></i>กลับสคริปต์หลัก</button>
+              <button id="clearScriptBtn" type="button" class="btn-neon text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700"><i class="fa-solid fa-trash-can mr-1"></i>ล้างโค้ด</button>
+            </div>
+          </div>
+          <div id="scriptList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+        </div>
+        <div class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/60">
+            <span class="text-xs font-medium text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-gauge-high text-cyan-400"></i><span>ความเร็วประมวลผล</span></span>
+            <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-lg border border-slate-800" id="speedSelector">
+              <button type="button" data-speed="slow" class="speed-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">ช้า</button>
+              <button type="button" data-speed="normal" class="speed-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 transition">ปกติ</button>
+              <button type="button" data-speed="fast" class="speed-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">เร็ว</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <button id="runBtn" type="button" class="col-span-6 btn-neon py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2"><i class="fa-solid fa-play" id="runBtnIcon"></i><span id="runBtnText">เริ่มทำงาน</span></button>
+            <button id="stepBtn" type="button" class="col-span-3 btn-neon py-3 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-forward-step"></i><span>ทีละก้าว</span></button>
+            <button id="resetBtn" type="button" class="col-span-3 btn-neon py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-left"></i><span>รีเซ็ต</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="quizModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-6 text-center border border-emerald-400/45 shadow-2xl">
+      <div class="flex items-center justify-center gap-2"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">มินิควิซคัดแยกขยะ</span><span id="quizProgressBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">ข้อ 1 / 1</span></div>
+      <h2 class="text-xl font-bold text-white mt-2">ถึงจุดคัดแยกขยะแล้ว!</h2>
+      <p id="quizPrompt" class="text-sm text-slate-300 mt-1.5"></p>
+      <div id="quizFeedback" class="hidden mt-3 px-3 py-2 rounded-xl text-xs font-medium border"></div>
+      <div class="grid grid-cols-2 gap-2.5 mt-4" id="quizOptions">
+        <button type="button" data-bin="organic" class="quiz-bin-btn btn-neon p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 flex flex-col items-center gap-1"><i class="fa-solid fa-leaf text-xl text-emerald-400"></i><span class="text-xs font-bold">ถังสีเขียว</span><span class="text-[11px]">ขยะอินทรีย์</span></button>
+        <button type="button" data-bin="recycle" class="quiz-bin-btn btn-neon p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 flex flex-col items-center gap-1"><i class="fa-solid fa-bottle-water text-xl text-amber-400"></i><span class="text-xs font-bold">ถังสีเหลือง</span><span class="text-[11px]">ขยะรีไซเคิล</span></button>
+        <button type="button" data-bin="general" class="quiz-bin-btn btn-neon p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-200 flex flex-col items-center gap-1"><i class="fa-solid fa-bag-shopping text-xl text-sky-400"></i><span class="text-xs font-bold">ถังสีน้ำเงิน</span><span class="text-[11px]">ขยะทั่วไป</span></button>
+        <button type="button" data-bin="hazard" class="quiz-bin-btn btn-neon p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-200 flex flex-col items-center gap-1"><i class="fa-solid fa-battery-half text-xl text-rose-400"></i><span class="text-xs font-bold">ถังสีแดง</span><span class="text-[11px]">ขยะอันตราย</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="victoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-6 text-center border border-amber-400/40 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <h2 id="victoryTitle" class="text-2xl font-bold text-white">ภารกิจสำเร็จ!</h2>
+      <p id="victorySubtitle" class="text-sm text-slate-300 mt-1"></p>
+      <div id="victoryStars" class="flex items-center justify-center gap-3 my-4 text-4xl"></div>
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-900/90 rounded-xl p-3 border border-slate-700/70 mb-3 text-xs sm:text-sm">
+        <div class="flex flex-col"><span class="text-slate-400">บล็อกที่ใช้</span><span id="victoryBlocksUsed" class="text-lg font-bold text-cyan-300"></span></div>
+        <div class="flex flex-col border-l border-slate-700/70"><span class="text-slate-400">เกณฑ์ 3 ดาว</span><span id="victoryParTarget" class="text-lg font-bold text-amber-300"></span></div>
+      </div>
+      <div class="bg-slate-900/85 rounded-xl p-3 border border-slate-700/70 mb-3">
+        <div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold text-slate-300">สรุปขยะที่คัดแยก</span><button id="copySummaryBtn" type="button" class="btn-neon text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 border border-cyan-500/35"><span id="copySummaryLabel">คัดลอกสรุปผล</span></button></div>
+        <div id="victoryWasteBreakdown" class="grid grid-cols-4 gap-1.5 text-[11px]"></div>
+      </div>
+      <div class="text-left bg-emerald-500/10 border border-emerald-400/35 rounded-xl p-3 mb-4 text-xs sm:text-sm text-emerald-100"><p id="victoryZeroWasteTip"></p></div>
+      <div class="flex items-center gap-2.5">
+        <button id="modalReplayBtn" type="button" class="flex-1 btn-neon py-2.5 px-4 rounded-xl bg-slate-800 text-slate-200 border border-slate-600/60 font-semibold text-sm">เล่นอีกครั้ง</button>
+        <button id="modalNextBtn" type="button" class="flex-1 btn-neon py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-bold text-sm"><span id="modalNextText">ด่านถัดไป</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="ecoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="glass-panel max-w-lg w-full rounded-2xl p-5 sm:p-6 border border-emerald-400/40 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-700/70">
+        <h2 class="text-base sm:text-lg font-bold text-white">Eco Dashboard &amp; เกียรติบัตร</h2>
+        <button id="closeEcoModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 my-3" id="ecoTabs">
+        <button type="button" data-ecotab="stats" class="eco-tab-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">สถิติสะสม</button>
+        <button type="button" data-ecotab="progress" class="eco-tab-btn py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400">รหัสข้ามเครื่อง</button>
+        <button type="button" data-ecotab="cert" class="eco-tab-btn py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400">เกียรติบัตร</button>
+      </div>
+      <div id="ecoTabStats" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/85 border border-slate-700/70 p-3"><div class="text-[11px] text-slate-400">ด่านที่ผ่าน</div><div id="ecoLevelsDone" class="text-xl font-bold text-cyan-300 mt-0.5">0 / 20</div></div>
+          <div class="rounded-xl bg-slate-900/85 border border-slate-700/70 p-3"><div class="text-[11px] text-slate-400">ดาวสะสม</div><div id="ecoTotalStars" class="text-xl font-bold text-amber-300 mt-0.5">0 / 60</div></div>
+          <div class="rounded-xl bg-slate-900/85 border border-slate-700/70 p-3"><div class="text-[11px] text-slate-400">ขยะที่คัดแยก</div><div id="ecoTotalWaste" class="text-xl font-bold text-emerald-300 mt-0.5">0 ชิ้น</div></div>
+        </div>
+        <div id="ecoWasteGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
+      </div>
+      <div id="ecoTabProgress" class="hidden space-y-3">
+        <div class="rounded-xl bg-slate-900/85 border border-slate-700/70 p-3 space-y-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-cyan-300">Export รหัส</span><button id="copyProgressCodeBtn" type="button" class="btn-neon text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/40"><span id="copyProgressLabel">คัดลอกรหัส</span></button></div>
+          <textarea id="exportCodeBox" readonly rows="2" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-[11px] font-mono text-emerald-300"></textarea>
+        </div>
+        <div class="rounded-xl bg-slate-900/85 border border-slate-700/70 p-3 space-y-2">
+          <span class="text-xs font-semibold text-amber-300 block">Import รหัส</span>
+          <textarea id="importCodeBox" rows="2" placeholder="วางรหัส CQZW:... ที่นี่" class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-[11px] font-mono text-slate-200"></textarea>
+          <div class="flex items-center justify-between gap-2"><span id="importCodeStatus" class="text-[11px]"></span><button id="loadProgressCodeBtn" type="button" class="btn-neon text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40">โหลดความคืบหน้า</button></div>
+        </div>
+      </div>
+      <div id="ecoTabCert" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="certNameInput" type="text" placeholder="ชื่อ–นามสกุลนักเรียน" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+          <input id="certClassInput" type="text" placeholder="ป.5/1 เลขที่ ..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div class="rounded-2xl p-5 text-center border-2 border-amber-400/60 bg-gradient-to-br from-slate-900 via-emerald-950/60 to-slate-900">
+          <h3 class="text-lg font-bold text-amber-300">เกียรติบัตรนักคัดแยกขยะดิจิทัล</h3>
+          <div id="certDisplayName" class="text-xl font-bold text-white mt-2">นักเรียน Zero Waste</div>
+          <div id="certDisplayClass" class="text-xs text-cyan-300 mt-0.5">ระดับชั้นประถมศึกษา</div>
+          <p id="certDisplayStats" class="text-xs text-slate-300 mt-3"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      "use strict";
+      class SoundEngine {
+        constructor() { this.enabled = true; this.ctx = null; }
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        playTone({ freq = 440, endFreq = null, type = "square", duration = 0.09, volume = 0.12, delay = 0 }) {
+          const ctx = this.ensureContext(); if (!ctx) return;
+          const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type; osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          gain.gain.setValueAtTime(volume, now); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.01);
+        }
+        click() { this.playTone({ freq: 680, endFreq: 860, type: "square", duration: 0.045, volume: 0.08 }); }
+        step() { this.playTone({ freq: 210, endFreq: 290, type: "triangle", duration: 0.09, volume: 0.14 }); }
+        turn() { this.playTone({ freq: 360, endFreq: 520, type: "sine", duration: 0.09, volume: 0.11 }); }
+        collect() { this.playTone({ freq: 587.33, type: "square", duration: 0.08, volume: 0.1 }); this.playTone({ freq: 880, type: "square", duration: 0.1, volume: 0.1, delay: 0.07 }); }
+        fail() { this.playTone({ freq: 240, endFreq: 140, type: "sawtooth", duration: 0.14, volume: 0.14 }); }
+        win() { [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => this.playTone({ freq: n, type: "triangle", duration: 0.15, volume: 0.12, delay: idx * 0.1 })); }
+      }
+      const sound = new SoundEngine();
+      const TIER_STYLES = {
+        "แบบเรียงลำดับ": "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
+        "แบบวนซ้ำ": "bg-amber-500/15 text-amber-300 border-amber-400/30",
+        "แบบตัดสินใจทางเลือก": "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30",
+        "แบบแก้ปัญหาซับซ้อน": "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+      };
+      const WASTE_TYPES = {
+        organic: { key: "organic", name: "ขยะอินทรีย์", example: "เศษอาหาร/ใบไม้", bin: "ถังสีเขียว", color: "#34d399", dark: "#047857", glow: "rgba(52,211,153,0.72)", tip: "แยกเศษอาหารและใบไม้ลงถังสีเขียวเพื่อทำปุ๋ยหมัก" },
+        recycle: { key: "recycle", name: "ขยะรีไซเคิล", example: "ขวดพลาสติก/กระดาษ", bin: "ถังสีเหลือง", color: "#fbbf24", dark: "#b45309", glow: "rgba(251,191,36,0.75)", tip: "ล้างสะอาดและบีบขวดให้แบนก่อนทิ้งถังสีเหลือง" },
+        general: { key: "general", name: "ขยะทั่วไป", example: "ซองขนม/ถุงเปื้อน", bin: "ถังสีน้ำเงิน", color: "#38bdf8", dark: "#0369a1", glow: "rgba(56,189,248,0.72)", tip: "ซองขนมเปื้อนอาหารทิ้งถังสีน้ำเงิน" },
+        hazard: { key: "hazard", name: "ขยะอันตราย", example: "ถ่านไฟฉาย/หลอดไฟ", bin: "ถังสีแดง", color: "#fb7185", dark: "#be123c", glow: "rgba(251,113,133,0.78)", tip: "ถ่านไฟฉายและหลอดไฟแยกทิ้งถังสีแดง" }
+      };
+      const WASTE_KEYS = ["organic", "recycle", "general", "hazard"];
+      const ZERO_WASTE_TIPS = ["เริ่มต้น Zero Waste ง่ายๆ ด้วยการแยกขยะก่อนทิ้งทุกครั้ง!", "ขยะอินทรีย์นำไปทำปุ๋ยหมักบำรุงสวนโรงเรียนได้", "ใช้กระดาษให้ครบ 2 หน้าก่อนนำไปรีไซเคิล", "พกถุงผ้าและกล่องข้าวช่วยลดขยะทั่วไปได้มาก", "หลัก 3Rs: Reduce – Reuse – Recycle"];
+      const LEVELS = [
+        { id: 1, tier: "แบบเรียงลำดับ", name: "ก้าวแรกโรงเรียนปลอดขยะ", mission: "เดินหน้าตรงไปเก็บแยกขยะตรงกลาง แล้วเข้าสู่จุดคัดแยกขยะ", startDir: 0, star3Max: 5, star2Max: 7, grid: ["H...H","..W..","SP.PG","..W..","H...H"], dots: [{ col: 2, row: 2 }] },
+        { id: 2, tier: "แบบเรียงลำดับ", name: "เลี้ยวขวาหาจุดคัดแยก", mission: "เดินหน้าไปเก็บขยะที่หัวมุม แล้วเลี้ยวขวาลงสู่จุดคัดแยกขยะ", startDir: 0, star3Max: 6, star2Max: 8, grid: ["....H","SP..H",".WP..","H.G..","...H."], dots: [{ col: 2, row: 1 }] },
+        { id: 3, tier: "แบบเรียงลำดับ", name: "เลี้ยวซ้ายหลบกำแพง", mission: "เก็บขยะทั้ง 2 ชิ้นตามลำดับ หลบกำแพงเข้าสู่จุดคัดแยก", startDir: 0, star3Max: 10, star2Max: 13, grid: ["WW...","WW.PG",".HPH.","SP.HW",".HH.."], dots: [{ col: 2, row: 3 }, { col: 2, row: 1 }] },
+        { id: 4, tier: "แบบเรียงลำดับ", name: "ทางอ้อมพื้นที่อันตราย", mission: "เดินอ้อมพื้นที่อันตราย เก็บขยะ 2 ชิ้นแล้วเข้าสู่จุดคัดแยก", startDir: 0, star3Max: 13, star2Max: 16, grid: ["......","W.P.WW","SPHP.H","H..PPG","HHHH.."], dots: [{ col: 1, row: 1 }, { col: 3, row: 1 }] },
+        { id: 5, tier: "แบบเรียงลำดับ", name: "ภารกิจตัว U รอบอาคาร", mission: "เดินตามเส้นทางรูปตัว U เก็บแยกขยะทั้ง 3 ชิ้น", startDir: 1, star3Max: 14, star2Max: 18, grid: ["HSW.GH",".PW..W","..WHP.",".PP.P.","HHHHHH"], dots: [{ col: 1, row: 2 }, { col: 3, row: 3 }, { col: 4, row: 1 }] },
+        { id: 6, tier: "แบบวนซ้ำ", name: "ทางตรงเก็บขยะ (Loop x3)", mission: "ใช้บล็อกวนซ้ำ x3 เพื่อเดินหน้าและเก็บขยะ 3 ชิ้นติดกัน", startDir: 0, star3Max: 6, star2Max: 9, grid: ["HH..HH",".WWWW.","S...PG",".WWWW.","HH..HH"], dots: [{ col: 1, row: 2 }, { col: 2, row: 2 }, { col: 3, row: 2 }] },
+        { id: 7, tier: "แบบวนซ้ำ", name: "ขั้นบันไดสีเขียว", mission: "ใช้บล็อกวนซ้ำ x3 เก็บขยะขั้นบันไดทั้ง 3 ชิ้น", startDir: 3, star3Max: 7, star2Max: 11, grid: ["...H..","..H.G.",".H.PW.","H.PW..",".SW...","......"], dots: [{ col: 1, row: 3 }, { col: 2, row: 2 }, { col: 3, row: 1 }] },
+        { id: 8, tier: "แบบวนซ้ำ", name: "ทางเดินคู่ขนาน", mission: "ใช้ Loop เก็บขยะทั้ง 4 ชิ้นแล้วพุ่งสู่จุดคัดแยก", startDir: 0, star3Max: 12, star2Max: 16, grid: ["HHH.HHH","..WW.PG","..W.PWW","HH.P..H","..PWW.H","SP.HH.."], dots: [{ col: 2, row: 5 }, { col: 2, row: 3 }, { col: 4, row: 3 }, { col: 4, row: 1 }] },
+        { id: 9, tier: "แบบวนซ้ำ", name: "รอบสนามโรงเรียน", mission: "เดินอ้อมพื้นที่อันตราย เก็บขยะรอบวงโคจร 5 ชิ้น", startDir: 0, star3Max: 14, star2Max: 19, grid: ["H.....H",".SP.P..","..WHWP.","..HHH..","..WHWP.",".GP.P..","H.....H"], dots: [{ col: 3, row: 1 }, { col: 5, row: 1 }, { col: 5, row: 3 }, { col: 5, row: 5 }, { col: 3, row: 5 }] },
+        { id: 10, tier: "แบบวนซ้ำ", name: "ทางเดินซิกแซกโรงอาหาร", mission: "ใช้ Loop เก็บขยะ 4 ชิ้นในทางเดินซิกแซก", startDir: 1, star3Max: 13, star2Max: 18, grid: ["SWHHH..","PWW.HH.",".PP.WW.","HHWPWHH","..W.PP.","..HHWWP","....HHG"], dots: [{ col: 0, row: 2 }, { col: 3, row: 2 }, { col: 3, row: 4 }, { col: 6, row: 4 }] },
+        { id: 11, tier: "แบบตัดสินใจทางเลือก", name: "ตรวจจับขยะอัตโนมัติ (IF)", mission: "ใช้บล็อก 'ถ้าเจอขยะ → เก็บ' ร่วมกับ Loop", startDir: 0, star3Max: 7, star2Max: 10, grid: ["HHHHHH",".WWWW.","S.P.PG",".WWWW.","HHHHHH"], dots: [{ col: 1, row: 2 }, { col: 3, row: 2 }] },
+        { id: 12, tier: "แบบตัดสินใจทางเลือก", name: "เลี้ยวขวาอัตโนมัติ", mission: "ใช้ 'ถ้าตัน → เลี้ยวขวา' ร่วมกับ 'ถ้าเจอขยะ → เก็บ'", startDir: 0, star3Max: 9, star2Max: 13, grid: ["WWWWWW","WSP.WW","WWWPWW","WGP.WW","WWWWWW","HHHHHH"], dots: [{ col: 3, row: 1 }, { col: 3, row: 3 }] },
+        { id: 13, tier: "แบบตัดสินใจทางเลือก", name: "เลี้ยวซ้ายอัตโนมัติ", mission: "ใช้ 'ถ้าตัน → เลี้ยวซ้าย' เมื่อชนกำแพง", startDir: 0, star3Max: 9, star2Max: 13, grid: ["HHHHHH","WWWWWW","WGP.WW","WWWPWW","WSP.WW","WWWWWW"], dots: [{ col: 3, row: 4 }, { col: 3, row: 2 }] },
+        { id: 14, tier: "แบบตัดสินใจทางเลือก", name: "สำรวจตามแนวอาคาร", mission: "ผสมผสาน 'ถ้าตัน → เลี้ยวขวา/ซ้าย' เก็บขยะ 4 ชิ้น", startDir: 0, star3Max: 13, star2Max: 17, grid: ["WWWWWWW","S.P.W.H","WWWPW.H","W.P.W.H","WPWHH.H","WGHHHHH"], dots: [{ col: 1, row: 1 }, { col: 3, row: 1 }, { col: 3, row: 3 }, { col: 1, row: 3 }] },
+        { id: 15, tier: "แบบตัดสินใจทางเลือก", name: "ทางแยกตัดสินใจ", mission: "เดินเลียบขอบสนามเก็บขยะ 5 ชิ้นเข้าจุดคัดแยก", startDir: 3, star3Max: 14, star2Max: 19, grid: ["WWWWWWW","W.P.P.W","WPWWWPW","W.WHW.W","WPWWWPW","WSWWWGW","WWWWWWW"], dots: [{ col: 1, row: 3 }, { col: 1, row: 1 }, { col: 3, row: 1 }, { col: 5, row: 1 }, { col: 5, row: 3 }] },
+        { id: 16, tier: "แบบแก้ปัญหาซับซ้อน", name: "เขาวงกตธนาคารขยะ", mission: "ฝ่าเขาวงกตเก็บขยะ 3 ชิ้นสู่จุดคัดแยก", startDir: 0, star3Max: 12, star2Max: 16, grid: ["SP.WHH","HHPW..",".WPP.W",".W.WP.","H.HW.G",".....H"], dots: [{ col: 2, row: 0 }, { col: 4, row: 2 }, { col: 4, row: 4 }] },
+        { id: 17, tier: "แบบแก้ปัญหาซับซ้อน", name: "ศูนย์คัดแยก Zero Waste", mission: "ใช้ Loop หลายชุดเก็บขยะ 4 ชิ้น", startDir: 3, star3Max: 18, star2Max: 23, grid: ["...P.P.","HHWPHH.","..W.WWP","..P...G","PWH.WWH",".WHH..H","S......"], dots: [{ col: 0, row: 3 }, { col: 3, row: 3 }, { col: 3, row: 0 }, { col: 6, row: 0 }] },
+        { id: 18, tier: "แบบแก้ปัญหาซับซ้อน", name: "ฐานปฏิบัติการสีเขียว", mission: "เก็บขยะ 5 ชิ้นรอบอาคารด้วยโค้ดที่กระชับ", startDir: 0, star3Max: 18, star2Max: 24, grid: [".PP.PPG","PWWWHHH","P.H.W.H",".PP.W..","HHWPWH.","..WP.HH","SPP.HH."], dots: [{ col: 3, row: 6 }, { col: 3, row: 3 }, { col: 0, row: 3 }, { col: 0, row: 0 }, { col: 3, row: 0 }] },
+        { id: 19, tier: "แบบแก้ปัญหาซับซ้อน", name: "เขาวงกตเกลียวรีไซเคิล", mission: "เดินวนเกลียวเก็บขยะ 6 ชิ้นเข้าจุดคัดแยก", startDir: 0, star3Max: 16, star2Max: 22, grid: ["SPPPPP.","WWWWWWP",".PPP.WP","PWWGPWP","PWP..WP","PWWWWWP",".PPPPP."], dots: [{ col: 6, row: 0 }, { col: 6, row: 6 }, { col: 0, row: 6 }, { col: 0, row: 2 }, { col: 4, row: 2 }, { col: 4, row: 4 }] },
+        { id: 20, tier: "แบบแก้ปัญหาซับซ้อน", name: "โรงเรียน Zero Waste ต้นแบบ", mission: "ด่านสุดท้าย! เก็บขยะ 6 ชิ้นสู่จุดคัดแยก", startDir: 3, star3Max: 18, star2Max: 24, grid: ["HHH..PG","HHWWPWW",".PP.P.H","PWWPWHH",".WH.P.H","PWHHWHH","SWHHHHH"], dots: [{ col: 0, row: 4 }, { col: 0, row: 2 }, { col: 2, row: 2 }, { col: 2, row: 4 }, { col: 4, row: 4 }, { col: 4, row: 0 }] }
+      ];
+      const CMD_META = {
+        FORWARD: { label: "เดินหน้า", icon: "fa-arrow-up", badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-400/40" },
+        TURN_LEFT: { label: "เลี้ยวซ้าย 90°", icon: "fa-rotate-left", badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/40" },
+        TURN_RIGHT: { label: "เลี้ยวขวา 90°", icon: "fa-rotate-right", badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-400/40" },
+        COLLECT: { label: "เก็บแยกขยะ", icon: "fa-recycle", badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40" },
+        LOOP_2: { label: "วนซ้ำ 2 รอบ (Loop x2)", icon: "fa-repeat", times: 2, badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/40" },
+        LOOP_3: { label: "วนซ้ำ 3 รอบ (Loop x3)", icon: "fa-repeat", times: 3, badgeClass: "bg-orange-500/20 text-orange-300 border-orange-400/40" },
+        IF_DOT: { label: "ถ้าเจอขยะ → เก็บ", icon: "fa-code-branch", badgeClass: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/40" },
+        IF_BLOCKED_RIGHT: { label: "ถ้าตัน → เลี้ยวขวา", icon: "fa-shuffle", badgeClass: "bg-violet-500/20 text-violet-300 border-violet-400/40" },
+        IF_BLOCKED_LEFT: { label: "ถ้าตัน → เลี้ยวซ้าย", icon: "fa-shuffle", badgeClass: "bg-purple-500/20 text-purple-300 border-purple-400/40" }
+      };
+      const DIR_VECTORS = [{ dc: 1, dr: 0, name: "ตะวันออก (ขวา)" }, { dc: 0, dr: 1, name: "ใต้ (ลง)" }, { dc: -1, dr: 0, name: "ตะวันตก (ซ้าย)" }, { dc: 0, dr: -1, name: "เหนือ (ขึ้น)" }];
+      const SPEED_MS = { slow: 680, normal: 390, fast: 185 };
+      let currentLevelIdx = 0, viewMode = "iso", speedMode = "normal", selectedCharacter = "bozo", showWasteLabels = false, characterMood = "neutral", moodResetTimer = null, isRunning = false, runToken = 0, blockIdCounter = 1, pendingQuizWaste = null, quizQueue = [], quizIndex = 0, debugSteps = [], debugCursor = 0;
+      const STORAGE_KEY = "code_quest_zero_waste_stars_v1", ECO_STORAGE_KEY = "code_quest_zero_waste_eco_v1";
+      let levelStars = {}, ecoStats = { organic: 0, recycle: 0, general: 0, hazard: 0 };
+      try {
+        levelStars = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const se = JSON.parse(localStorage.getItem(ECO_STORAGE_KEY) || "null");
+        if (se) ecoStats = { organic: Number(se.organic) || 0, recycle: Number(se.recycle) || 0, general: Number(se.general) || 0, hazard: Number(se.hazard) || 0 };
+      } catch (_) {}
+      const LEVEL_HINTS = ["ด่าน 1: เดินหน้า 2 ก้าว → เก็บแยกขยะ → เดินหน้า 2 ก้าว", "ด่าน 2: เดินหน้า 2 ก้าว → เก็บแยกขยะ → เลี้ยวขวา → เดินหน้า 2 ก้าว", "ด่าน 3: เดินหน้า 2 เก็บ → เลี้ยวซ้ายเดิน 2 เก็บ → เลี้ยวขวาเดิน 2"];
+      function mkBlk(type, children) { return { id: `blk_${blockIdCounter++}`, type, children: children ? children.map(c => mkBlk(c)) : undefined }; }
+      function buildTeacherSolution(idx) {
+        if (idx === 0) return [mkBlk("LOOP_2", ["FORWARD"]), mkBlk("COLLECT"), mkBlk("LOOP_2", ["FORWARD"])];
+        if (idx === 1) return [mkBlk("LOOP_2", ["FORWARD"]), mkBlk("COLLECT"), mkBlk("TURN_RIGHT"), mkBlk("LOOP_2", ["FORWARD"])];
+        if (idx === 5) return [mkBlk("LOOP_3", ["FORWARD", "COLLECT"]), mkBlk("LOOP_2", ["FORWARD"])];
+        if (idx === 10) return [mkBlk("LOOP_3", ["FORWARD", "IF_DOT"]), mkBlk("LOOP_2", ["FORWARD", "IF_DOT"])];
+        return [mkBlk("FORWARD")];
+      }
+      let scriptBlocks = [], activeLoopId = null, executingBlockId = null, executingLoopInfo = null;
+      let board = { cols: 5, rows: 5, tiles: [], start: { col: 0, row: 0 }, dots: [] };
+      let robot = { col: 0, row: 0, dir: 0, vx: 0, vy: 0, vAngle: 0, fromX: 0, fromY: 0, toX: 0, toY: 0, fromAngle: 0, toAngle: 0, animStart: 0, animDuration: 300, animActive: false, shakeUntil: 0, collectFlashUntil: 0 };
+      let particles = [];
+      const canvas = document.getElementById("gameCanvas"), ctx = canvas.getContext("2d"), canvasWrapper = document.getElementById("canvasWrapper");
+      const levelSelectorEl = document.getElementById("levelSelector"), levelBadgeEl = document.getElementById("levelBadge"), tierBadgeEl = document.getElementById("tierBadge"), levelTitleEl = document.getElementById("levelTitle"), levelMissionEl = document.getElementById("levelMission"), dotCounterEl = document.getElementById("dotCounter"), parHintEl = document.getElementById("parHint"), facingLabelEl = document.getElementById("facingLabel");
+      const statusBannerEl = document.getElementById("statusBanner"), statusIconEl = document.getElementById("statusIcon"), statusTextEl = document.getElementById("statusText");
+      const viewToggleBtn = document.getElementById("viewToggleBtn"), viewToggleIcon = document.getElementById("viewToggleIcon"), viewToggleLabel = document.getElementById("viewToggleLabel");
+      const soundToggleBtn = document.getElementById("soundToggleBtn"), soundToggleIcon = document.getElementById("soundToggleIcon");
+      const scriptListEl = document.getElementById("scriptList"), blockCountPillEl = document.getElementById("blockCountPill"), insertTargetBadgeEl = document.getElementById("insertTargetBadge"), exitLoopTargetBtn = document.getElementById("exitLoopTargetBtn"), clearScriptBtn = document.getElementById("clearScriptBtn");
+      const runBtn = document.getElementById("runBtn"), runBtnIcon = document.getElementById("runBtnIcon"), runBtnText = document.getElementById("runBtnText"), resetBtn = document.getElementById("resetBtn");
+      const quizModalEl = document.getElementById("quizModal"), quizPromptEl = document.getElementById("quizPrompt"), quizFeedbackEl = document.getElementById("quizFeedback");
+      const victoryModalEl = document.getElementById("victoryModal"), victoryTitleEl = document.getElementById("victoryTitle"), victorySubtitleEl = document.getElementById("victorySubtitle"), victoryStarsEl = document.getElementById("victoryStars"), victoryBlocksUsedEl = document.getElementById("victoryBlocksUsed"), victoryParTargetEl = document.getElementById("victoryParTarget"), victoryWasteBreakdownEl = document.getElementById("victoryWasteBreakdown"), copySummaryBtn = document.getElementById("copySummaryBtn"), copySummaryLabel = document.getElementById("copySummaryLabel"), victoryZeroWasteTipEl = document.getElementById("victoryZeroWasteTip"), modalReplayBtn = document.getElementById("modalReplayBtn"), modalNextBtn = document.getElementById("modalNextBtn"), modalNextText = document.getElementById("modalNextText");
+
+      function setStatus(text, tone = "info") {
+        statusTextEl.textContent = text;
+        statusBannerEl.className = "rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-2.5 border transition-colors ";
+        if (tone === "danger") { statusBannerEl.className += "bg-rose-500/15 border-rose-500/40 text-rose-200"; statusIconEl.className = "fa-solid fa-triangle-exclamation text-rose-400"; }
+        else if (tone === "success") { statusBannerEl.className += "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"; statusIconEl.className = "fa-solid fa-circle-check text-emerald-400"; }
+        else if (tone === "warning") { statusBannerEl.className += "bg-amber-500/15 border-amber-500/40 text-amber-200"; statusIconEl.className = "fa-solid fa-lightbulb text-amber-400"; }
+        else { statusBannerEl.className += "bg-slate-800/80 border-slate-700/70 text-slate-300"; statusIconEl.className = "fa-solid fa-circle-info text-cyan-400"; }
+      }
+      function setCharacterMood(mood) { characterMood = mood; }
+      function updateDotCounter() { dotCounterEl.textContent = `${board.dots.filter(d => d.collected).length} / ${board.dots.length}`; }
+      function updateFacingLabel() { facingLabelEl.textContent = `หันหน้า: ${DIR_VECTORS[robot.dir].name}`; }
+      function resetRobotToStart() {
+        const lv = LEVELS[currentLevelIdx];
+        robot.col = board.start.col; robot.row = board.start.row; robot.dir = lv.startDir;
+        robot.vx = robot.col; robot.vy = robot.row; robot.vAngle = (robot.dir * Math.PI) / 2;
+        robot.animActive = false; robot.shakeUntil = 0; robot.collectFlashUntil = 0;
+        setCharacterMood("neutral"); board.dots.forEach(d => { d.collected = false; }); particles = [];
+        updateDotCounter(); updateFacingLabel();
+      }
+      function loadLevel(idx, keepScript = false) {
+        stopExecution(); debugSteps = []; debugCursor = 0; currentLevelIdx = idx;
+        const lv = LEVELS[idx], rows = lv.grid.length, cols = lv.grid[0].length;
+        let startPos = { col: 0, row: 0 }; const tiles = [];
+        for (let r = 0; r < rows; r++) {
+          const rowArr = [];
+          for (let c = 0; c < cols; c++) { const ch = lv.grid[r][c]; rowArr.push(ch); if (ch === "S") startPos = { col: c, row: r }; }
+          tiles.push(rowArr);
+        }
+        board = { cols, rows, tiles, start: startPos, dots: lv.dots.map((d, dIdx) => ({ col: d.col, row: d.row, collected: false, wasteType: WASTE_KEYS[(idx + dIdx) % WASTE_KEYS.length] })) };
+        resetRobotToStart();
+        if (!keepScript) { scriptBlocks = []; activeLoopId = null; }
+        levelBadgeEl.textContent = `ด่าน ${lv.id}`; tierBadgeEl.textContent = lv.tier;
+        tierBadgeEl.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md border ${TIER_STYLES[lv.tier] || ""}`;
+        levelTitleEl.textContent = lv.name; levelMissionEl.textContent = lv.mission; parHintEl.textContent = `3 ดาว: ไม่เกิน ${lv.star3Max} บล็อก`;
+        renderLevelSelector(); renderScript(); setStatus("ต่อบล็อกคำสั่งด้านขวา แล้วกด \"เริ่มทำงาน\"", "info");
+      }
+      function renderLevelSelector() {
+        levelSelectorEl.innerHTML = "";
+        LEVELS.forEach((lv, idx) => {
+          const stars = levelStars[lv.id] || 0, active = idx === currentLevelIdx;
+          const btn = document.createElement("button"); btn.type = "button";
+          btn.className = `btn-neon px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 border ${active ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/60" : "bg-slate-800/80 text-slate-300 border-slate-700/70"}`;
+          btn.innerHTML = `<span>${lv.id}</span>${stars > 0 ? `<span class="text-amber-400 text-[10px]">${"★".repeat(stars)}</span>` : ""}`;
+          btn.addEventListener("click", () => { sound.click(); loadLevel(idx, false); });
+          levelSelectorEl.appendChild(btn);
+        });
+      }
+      function countTotalBlocks(blocks = scriptBlocks) {
+        let count = 0; for (const b of blocks) { count += 1; if (b.children) count += b.children.length; } return count;
+      }
+      function addCommand(cmdType) {
+        if (isRunning) return; sound.click();
+        const isLoop = cmdType === "LOOP_2" || cmdType === "LOOP_3";
+        const newBlock = { id: `blk_${blockIdCounter++}`, type: cmdType, children: isLoop ? [] : undefined };
+        if (activeLoopId && !isLoop) {
+          const parentLoop = scriptBlocks.find(b => b.id === activeLoopId);
+          if (parentLoop) { parentLoop.children.push(newBlock); renderScript(); return; } else activeLoopId = null;
+        }
+        scriptBlocks.push(newBlock); if (isLoop) activeLoopId = newBlock.id; renderScript();
+      }
+      function deleteBlock(blockId, parentLoopId = null) {
+        if (isRunning) return; sound.click();
+        if (parentLoopId) { const l = scriptBlocks.find(b => b.id === parentLoopId); if (l) l.children = l.children.filter(c => c.id !== blockId); }
+        else { scriptBlocks = scriptBlocks.filter(b => b.id !== blockId); if (activeLoopId === blockId) activeLoopId = null; }
+        renderScript();
+      }
+      function renderScript() {
+        blockCountPillEl.textContent = `${countTotalBlocks()} บล็อก`;
+        if (activeLoopId) {
+          const al = scriptBlocks.find(b => b.id === activeLoopId);
+          if (al) { insertTargetBadgeEl.textContent = `กำลังเพิ่มคำสั่งใน Loop x${CMD_META[al.type].times}`; exitLoopTargetBtn.classList.remove("hidden"); }
+          else activeLoopId = null;
+        }
+        if (!activeLoopId) { insertTargetBadgeEl.textContent = "เพิ่มที่: สคริปต์หลัก"; exitLoopTargetBtn.classList.add("hidden"); }
+        scriptListEl.innerHTML = "";
+        if (!scriptBlocks.length) { scriptListEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">คลิกเลือกคำสั่งด้านบนเพื่อเริ่มต้น</div>`; return; }
+        scriptBlocks.forEach((blk, idx) => {
+          const meta = CMD_META[blk.type], isLoop = blk.type === "LOOP_2" || blk.type === "LOOP_3";
+          if (!isLoop) {
+            const row = document.createElement("div");
+            row.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${meta.badgeClass} ${executingBlockId === blk.id ? "block-executing" : ""}`;
+            row.innerHTML = `<span class="text-xs font-semibold">${idx + 1}. ${meta.label}</span><button type="button" class="text-xs px-2">✕</button>`;
+            row.querySelector("button").addEventListener("click", () => deleteBlock(blk.id));
+            scriptListEl.appendChild(row);
+          } else {
+            const box = document.createElement("div");
+            box.className = `rounded-xl border p-2.5 bg-slate-900/80 border-amber-400/45 ${activeLoopId === blk.id ? "loop-target-active" : ""}`;
+            box.innerHTML = `<div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-amber-200">${idx + 1}. ${meta.label}</span><div class="flex gap-1"><button type="button" class="tgt text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-200">${activeLoopId === blk.id ? "กำลังเพิ่ม..." : "+ ใส่คำสั่ง"}</button><button type="button" class="del text-xs px-2 text-rose-300">✕</button></div></div><div class="pl-3 border-l-2 border-amber-400/35 space-y-1"></div>`;
+            box.querySelector(".tgt").addEventListener("click", () => { activeLoopId = activeLoopId === blk.id ? null : blk.id; renderScript(); });
+            box.querySelector(".del").addEventListener("click", () => deleteBlock(blk.id));
+            const kids = box.lastElementChild;
+            (blk.children || []).forEach((ch, ci) => {
+              const cm = CMD_META[ch.type], cr = document.createElement("div");
+              cr.className = `flex items-center justify-between px-2 py-1 rounded border text-xs ${cm.badgeClass} ${executingBlockId === ch.id ? "block-executing" : ""}`;
+              cr.innerHTML = `<span>${ci + 1}. ${cm.label}</span><button type="button">✕</button>`;
+              cr.querySelector("button").addEventListener("click", () => deleteBlock(ch.id, blk.id));
+              kids.appendChild(cr);
+            });
+            scriptListEl.appendChild(box);
+          }
+        });
+      }
+      function flattenSteps(blocks) {
+        const steps = [];
+        for (const blk of blocks) {
+          if (blk.type === "LOOP_2" || blk.type === "LOOP_3") {
+            const times = CMD_META[blk.type].times;
+            for (let it = 1; it <= times; it++) for (const ch of (blk.children || [])) steps.push({ blockId: ch.id, type: ch.type, loopInfo: { loopId: blk.id, iter: it, total: times } });
+          } else steps.push({ blockId: blk.id, type: blk.type, loopInfo: null });
+        }
+        return steps;
+      }
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      function startRobotAnim(toX, toY, toAngle, durationMs) {
+        robot.fromX = robot.vx; robot.fromY = robot.vy; robot.toX = toX; robot.toY = toY;
+        robot.fromAngle = robot.vAngle; robot.toAngle = toAngle; robot.animStart = performance.now(); robot.animDuration = Math.max(80, durationMs); robot.animActive = true;
+      }
+      function spawnBurst(col, row, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count, sp = 0.02 + Math.random() * 0.02;
+          particles.push({ x: col, y: row, z: 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 0.025, life: 1, color });
+        }
+      }
+      function setRunningUI(running) { isRunning = running; runBtnText.textContent = running ? "หยุด" : "เริ่มทำงาน"; }
+      function stopExecution() { runToken++; executingBlockId = null; executingLoopInfo = null; setRunningUI(false); renderScript(); }
+      async function handleFailure(message, token) {
+        sound.fail(); setCharacterMood("sad"); robot.shakeUntil = performance.now() + 600; setStatus(message, "danger");
+        await sleep(850); if (token !== runToken) return; resetRobotToStart(); stopExecution();
+      }
+      function checkVictoryCondition() { return board.tiles[robot.row]?.[robot.col] === "G" && board.dots.every(d => d.collected); }
+      function renderCurrentQuizQuestion() {
+        const key = quizQueue[quizIndex] || "recycle"; pendingQuizWaste = WASTE_TYPES[key] || WASTE_TYPES.recycle;
+        document.getElementById("quizProgressBadge").textContent = `ข้อ ${quizIndex + 1} / ${quizQueue.length}`;
+        quizPromptEl.innerHTML = `คุณเก็บ <span class="font-bold text-white">${pendingQuizWaste.name} (${pendingQuizWaste.example})</span> มาแล้ว ต้องทิ้งถังสีใด?`;
+        quizFeedbackEl.classList.add("hidden");
+      }
+      function showSortingQuiz() {
+        sound.collect(); setCharacterMood("thinking");
+        quizQueue = [...new Set(board.dots.map(d => d.wasteType).filter(Boolean))];
+        if (!quizQueue.length) quizQueue = ["recycle"];
+        quizIndex = 0; renderCurrentQuizQuestion(); quizModalEl.classList.remove("hidden"); quizModalEl.classList.add("flex");
+      }
+      function showVictoryModal() {
+        sound.win(); setCharacterMood("happy"); spawnBurst(robot.col, robot.row, "#fbbf24", 24);
+        const lv = LEVELS[currentLevelIdx], used = countTotalBlocks(), stars = used <= lv.star3Max ? 3 : (used <= lv.star2Max ? 2 : 1);
+        if (!levelStars[lv.id] || stars > levelStars[lv.id]) { levelStars[lv.id] = stars; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(levelStars)); } catch (_) {} }
+        board.dots.forEach(d => { if (ecoStats[d.wasteType] !== undefined) ecoStats[d.wasteType] += 1; });
+        try { localStorage.setItem(ECO_STORAGE_KEY, JSON.stringify(ecoStats)); } catch (_) {}
+        renderLevelSelector();
+        victoryTitleEl.textContent = `ผ่านด่าน ${lv.id}: ${lv.name}!`;
+        victoryBlocksUsedEl.textContent = `${used} บล็อก`; victoryParTargetEl.textContent = `≤ ${lv.star3Max} บล็อก`;
+        victoryZeroWasteTipEl.textContent = ZERO_WASTE_TIPS[currentLevelIdx % ZERO_WASTE_TIPS.length];
+        victoryStarsEl.innerHTML = [1, 2, 3].map(i => `<i class="fa-solid fa-star animate-star-pop ${i <= stars ? "text-amber-400" : "text-slate-700"}"></i>`).join("");
+        modalNextText.textContent = currentLevelIdx >= LEVELS.length - 1 ? "เริ่มด่าน 1" : `ด่านถัดไป (${lv.id + 1})`;
+        victoryModalEl.classList.remove("hidden"); victoryModalEl.classList.add("flex");
+      }
+      async function runScript() {
+        if (isRunning) { stopExecution(); resetRobotToStart(); return; }
+        const steps = flattenSteps(scriptBlocks);
+        if (!steps.length) { sound.fail(); setStatus("กรุณาเพิ่มบล็อกคำสั่งอย่างน้อย 1 คำสั่ง", "warning"); return; }
+        const token = ++runToken; activeLoopId = null; resetRobotToStart(); setCharacterMood("thinking"); setRunningUI(true);
+        for (const step of steps) {
+          if (token !== runToken) return;
+          const dur = SPEED_MS[speedMode]; executingBlockId = step.blockId; renderScript();
+          if (step.type === "FORWARD") {
+            const v = DIR_VECTORS[robot.dir], nc = robot.col + v.dc, nr = robot.row + v.dr;
+            if (nc < 0 || nc >= board.cols || nr < 0 || nr >= board.rows || board.tiles[nr][nc] === "W") { await handleFailure("ชนกำแพงหรือออกนอกสนาม!", token); return; }
+            sound.step(); robot.col = nc; robot.row = nr; startRobotAnim(nc, nr, robot.vAngle, dur * 0.85); await sleep(dur);
+            if (board.tiles[nr][nc] === "H") { await handleFailure("ตกพื้นที่อันตราย!", token); return; }
+          } else if (step.type === "TURN_LEFT") { sound.turn(); robot.dir = (robot.dir + 3) % 4; updateFacingLabel(); startRobotAnim(robot.col, robot.row, robot.vAngle - Math.PI / 2, dur * 0.78); await sleep(dur); }
+          else if (step.type === "TURN_RIGHT") { sound.turn(); robot.dir = (robot.dir + 1) % 4; updateFacingLabel(); startRobotAnim(robot.col, robot.row, robot.vAngle + Math.PI / 2, dur * 0.78); await sleep(dur); }
+          else if (step.type === "COLLECT" || step.type === "IF_DOT") {
+            const dot = board.dots.find(d => !d.collected && d.col === robot.col && d.row === robot.row);
+            if (dot) { dot.collected = true; sound.collect(); spawnBurst(robot.col, robot.row, WASTE_TYPES[dot.wasteType].color, 16); updateDotCounter(); }
+            await sleep(dur * 0.7);
+          } else if (step.type === "IF_BLOCKED_RIGHT" || step.type === "IF_BLOCKED_LEFT") {
+            const v = DIR_VECTORS[robot.dir], ac = robot.col + v.dc, ar = robot.row + v.dr;
+            const blk = ac < 0 || ac >= board.cols || ar < 0 || ar >= board.rows || board.tiles[ar][ac] === "W" || board.tiles[ar][ac] === "H";
+            if (blk) {
+              sound.turn(); const rgt = step.type === "IF_BLOCKED_RIGHT";
+              robot.dir = (robot.dir + (rgt ? 1 : 3)) % 4; updateFacingLabel();
+              startRobotAnim(robot.col, robot.row, robot.vAngle + (rgt ? Math.PI / 2 : -Math.PI / 2), dur * 0.78); await sleep(dur);
+            } else await sleep(dur * 0.3);
+          }
+          if (checkVictoryCondition()) { stopExecution(); showSortingQuiz(); return; }
+        }
+        if (token === runToken) { stopExecution(); setStatus("ประมวลผลครบแล้ว แต่ยังไม่ถึงจุดคัดแยกขยะ", "warning"); }
+      }
+      let canvasWidth = 640, canvasHeight = 460;
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasWidth = Math.max(300, Math.floor(rect.width)); canvasHeight = Math.max(300, Math.floor(rect.height));
+        canvas.width = canvasWidth * dpr; canvas.height = canvasHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      new ResizeObserver(resizeCanvas).observe(canvasWrapper);
+      function getTilePalette(type) {
+        if (type === "S") return { top: "#0e7490", topLight: "#22d3ee", left: "#084c61", right: "#063747", stroke: "rgba(34,211,238,0.7)" };
+        if (type === "P") return { top: "#047857", topLight: "#34d399", left: "#065f46", right: "#064e3b", stroke: "rgba(52,211,153,0.65)" };
+        if (type === "H") return { top: "#be123c", topLight: "#fb7185", left: "#881337", right: "#4c0519", stroke: "rgba(251,113,133,0.75)" };
+        if (type === "G") return { top: "#b45309", topLight: "#fbbf24", left: "#92400e", right: "#78350f", stroke: "rgba(251,191,36,0.85)" };
+        return { top: "#1e293b", topLight: "#334155", left: "#131c2e", right: "#0c1322", stroke: "rgba(100,116,139,0.38)" };
+      }
+      function computeIsoMetrics() {
+        const span = board.cols + board.rows, tileW = Math.max(46, Math.min(96, Math.min((canvasWidth * 0.86) / (span * 0.5), ((canvasHeight * 0.68) / (span * 0.25 + 1.2)) * 2)));
+        const tileH = tileW * 0.5, depth = tileH * 0.42, cc = (board.cols - 1) / 2, cr = (board.rows - 1) / 2;
+        return { tileW, tileH, depth, originX: canvasWidth / 2 - (cc - cr) * (tileW / 2), originY: canvasHeight / 2 - (cc + cr) * (tileH / 2) + depth * 0.2 };
+      }
+      const toIso = (col, row, m) => ({ x: m.originX + (col - row) * (m.tileW / 2), y: m.originY + (col + row) * (m.tileH / 2) });
+      function drawIsoTile(col, row, type, m) {
+        const { x, y } = toIso(col, row, m), hw = m.tileW / 2, hh = m.tileH / 2, d = m.depth, pal = getTilePalette(type);
+        ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + d); ctx.lineTo(x - hw, y + d); ctx.closePath(); ctx.fillStyle = pal.left; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + d); ctx.lineTo(x + hw, y + d); ctx.closePath(); ctx.fillStyle = pal.right; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath(); ctx.fillStyle = pal.top; ctx.fill(); ctx.strokeStyle = pal.stroke; ctx.stroke();
+      }
+      function drawIsoWall(col, row, m) {
+        const { x, y } = toIso(col, row, m), hw = m.tileW * 0.44, hh = m.tileH * 0.44, wh = m.tileH * 0.9;
+        ctx.beginPath(); ctx.moveTo(x - hw, y - wh); ctx.lineTo(x, y + hh - wh); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath(); ctx.fillStyle = "#334155"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + hw, y - wh); ctx.lineTo(x, y + hh - wh); ctx.lineTo(x, y + hh); ctx.lineTo(x + hw, y); ctx.closePath(); ctx.fillStyle = "#1e293b"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, y - hh - wh); ctx.lineTo(x + hw, y - wh); ctx.lineTo(x, y + hh - wh); ctx.lineTo(x - hw, y - wh); ctx.closePath(); ctx.fillStyle = "#64748b"; ctx.fill();
+      }
+      function drawEnergyDot(sx, sy, r, t, isIso, wtKey) {
+        const wt = WASTE_TYPES[wtKey] || WASTE_TYPES.recycle, fy = isIso ? sy - r * 1.4 + Math.sin(t * 4) * 3 : sy;
+        ctx.beginPath(); ctx.arc(sx, fy, r * 1.1, 0, Math.PI * 2); ctx.fillStyle = wt.color; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      function drawRobot(sx, sy, scale, angle) {
+        ctx.save(); ctx.translate(sx, sy - scale * 0.45);
+        ctx.beginPath(); ctx.arc(0, 0, scale * 0.42, 0, Math.PI * 2); ctx.fillStyle = selectedCharacter === "thanya" ? "#f472b6" : (selectedCharacter === "tonkla" ? "#2563eb" : "#38bdf8"); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(Math.cos(angle) * scale * 0.2, Math.sin(angle) * scale * 0.12, scale * 0.12, 0, Math.PI * 2); ctx.fillStyle = "#0f172a"; ctx.fill();
+        ctx.restore();
+      }
+      function renderLoop(now) {
+        if (robot.animActive) {
+          const t = Math.min(1, Math.max(0, (now - robot.animStart) / robot.animDuration)), ease = t * t * (3 - 2 * t);
+          robot.vx = robot.fromX + (robot.toX - robot.fromX) * ease; robot.vy = robot.fromY + (robot.toY - robot.fromY) * ease; robot.vAngle = robot.fromAngle + (robot.toAngle - robot.fromAngle) * ease;
+          if (t >= 1) robot.animActive = false;
+        }
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        if (viewMode === "iso") {
+          const m = computeIsoMetrics();
+          for (let r = 0; r < board.rows; r++) for (let c = 0; c < board.cols; c++) drawIsoTile(c, r, board.tiles[r][c], m);
+          for (let r = 0; r < board.rows; r++) for (let c = 0; c < board.cols; c++) if (board.tiles[r][c] === "W") drawIsoWall(c, r, m);
+          for (const d of board.dots) if (!d.collected) { const p = toIso(d.col, d.row, m); drawEnergyDot(p.x, p.y, m.tileW * 0.13, now * 0.001, true, d.wasteType); }
+          const rp = toIso(robot.vx, robot.vy, m); drawRobot(rp.x, rp.y, m.tileW * 0.42, robot.vAngle);
+        } else {
+          const cs = Math.floor(Math.min((canvasWidth - 68) / board.cols, (canvasHeight - 68) / board.rows));
+          const sx = Math.floor((canvasWidth - cs * board.cols) / 2), sy = Math.floor((canvasHeight - cs * board.rows) / 2);
+          for (let r = 0; r < board.rows; r++) for (let c = 0; c < board.cols; c++) { ctx.fillStyle = getTilePalette(board.tiles[r][c]).top; ctx.fillRect(sx + c * cs + 2, sy + r * cs + 2, cs - 4, cs - 4); }
+          for (const d of board.dots) if (!d.collected) drawEnergyDot(sx + (d.col + 0.5) * cs, sy + (d.row + 0.5) * cs, cs * 0.17, now * 0.001, false, d.wasteType);
+          drawRobot(sx + (robot.vx + 0.5) * cs, sy + (robot.vy + 0.5) * cs, cs * 0.55, robot.vAngle);
+        }
+        requestAnimationFrame(renderLoop);
+      }
+      document.querySelectorAll(".cmd-btn").forEach(b => b.addEventListener("click", () => addCommand(b.dataset.cmd)));
+      exitLoopTargetBtn.addEventListener("click", () => { activeLoopId = null; renderScript(); });
+      clearScriptBtn.addEventListener("click", () => { if (!isRunning) { scriptBlocks = []; activeLoopId = null; renderScript(); } });
+      runBtn.addEventListener("click", runScript);
+      resetBtn.addEventListener("click", () => { stopExecution(); resetRobotToStart(); });
+      viewToggleBtn.addEventListener("click", () => { viewMode = viewMode === "iso" ? "top" : "iso"; viewToggleLabel.textContent = viewMode === "iso" ? "3D Isometric" : "2D Top-Down"; });
+      soundToggleBtn.addEventListener("click", () => { sound.enabled = !sound.enabled; });
+      document.querySelectorAll(".char-btn").forEach(b => b.addEventListener("click", () => { selectedCharacter = b.dataset.char; }));
+      document.querySelectorAll(".speed-btn").forEach(b => b.addEventListener("click", () => { speedMode = b.dataset.speed; }));
+      document.getElementById("teacherModeBtn").addEventListener("click", () => { if (!isRunning) { scriptBlocks = buildTeacherSolution(currentLevelIdx); renderScript(); } });
+      document.getElementById("hintBtn").addEventListener("click", () => setStatus(LEVEL_HINTS[currentLevelIdx] || "ลองใช้ Loop เพื่อประหยัดบล็อก", "warning"));
+      document.querySelectorAll(".quiz-bin-btn").forEach(btn => btn.addEventListener("click", () => {
+        if (!pendingQuizWaste) return;
+        if (btn.dataset.bin === pendingQuizWaste.key) {
+          sound.collect(); quizIndex += 1;
+          if (quizIndex < quizQueue.length) renderCurrentQuizQuestion();
+          else { quizModalEl.classList.add("hidden"); quizModalEl.classList.remove("flex"); showVictoryModal(); }
+        } else { sound.fail(); quizFeedbackEl.textContent = "ยังไม่ถูก ลองเลือกถังสีอื่นดูนะ!"; quizFeedbackEl.classList.remove("hidden"); }
+      }));
+      modalReplayBtn.addEventListener("click", () => { victoryModalEl.classList.add("hidden"); victoryModalEl.classList.remove("flex"); resetRobotToStart(); });
+      modalNextBtn.addEventListener("click", () => { victoryModalEl.classList.add("hidden"); victoryModalEl.classList.remove("flex"); loadLevel((currentLevelIdx + 1) % LEVELS.length, false); });
+      const ecoModalEl = document.getElementById("ecoModal");
+      document.getElementById("ecoDashboardBtn").addEventListener("click", () => { ecoModalEl.classList.remove("hidden"); ecoModalEl.classList.add("flex"); });
+      document.getElementById("closeEcoModalBtn").addEventListener("click", () => { ecoModalEl.classList.add("hidden"); ecoModalEl.classList.remove("flex"); });
+      resizeCanvas(); loadLevel(0, false); requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html></template>
 </body>
 </html>
